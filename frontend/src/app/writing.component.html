@@ -1,0 +1,60 @@
+<app-layout title="Writing Module ({{ mode | titlecase }})" (back)="backToDashboard()">
+  <div class="surface-card selector-row">
+    <label>Choose Writing Topic</label>
+    <select [ngModel]="selectedTaskId" (ngModelChange)="selectTask($event)">
+      <option *ngFor="let item of tasks" [ngValue]="item.id">{{ item.title }}</option>
+      <option [ngValue]="customTopic">Write your own question</option>
+    </select>
+  </div>
+
+  <div class="surface-card task-card custom-prompt-card" *ngIf="selectedTaskId === customTopic">
+    <h2>Your writing prompt</h2>
+    <p class="hint">Type the essay question or topic you want to practise (e.g. an IELTS Task 2 style question).</p>
+    <label class="field-label" for="custom-question">Your question</label>
+    <textarea
+      id="custom-question"
+      class="custom-question-input"
+      [(ngModel)]="customQuestion"
+      rows="5"
+      placeholder="e.g. Some people believe that unpaid community service should be a compulsory part of high school programmes. To what extent do you agree or disagree?"
+    ></textarea>
+    <p class="char-hint" *ngIf="customQuestion.trim().length > 0 && customQuestion.trim().length < minCustomQuestionLength">
+      Add a bit more detail (at least {{ minCustomQuestionLength }} characters).
+    </p>
+  </div>
+
+  <div class="surface-card task-card" *ngIf="task && selectedTaskId !== customTopic">
+    <h2>{{ task.title }}</h2>
+    <p>{{ task.content }}</p>
+  </div>
+
+  <div class="toolbar surface-card">
+    <app-timer [minutes]="durationMinutes"></app-timer>
+    <button class="secondary-btn" (click)="onDurationChange(40)">40 min</button>
+    <button class="secondary-btn" (click)="onDurationChange(60)">60 min</button>
+  </div>
+
+  <div class="surface-card">
+    <textarea [(ngModel)]="essayText" rows="15" placeholder="Write your IELTS essay here..."></textarea>
+    <button class="primary-btn submit-btn" (click)="submitEssay()" [disabled]="!canSubmitEssay()">
+      {{ loading ? 'Submitting...' : 'Submit Essay' }}
+    </button>
+  </div>
+
+  <app-result-card
+    *ngIf="result"
+    title="Writing Results"
+    [score]="result.bandScore"
+    [subtitle]="result.formattedFeedback"
+    [details]="[
+      {label: 'Task Achievement', value: result.detailedFeedback['task_achievement'] || ''},
+      {label: 'Coherence and Cohesion', value: result.detailedFeedback['coherence'] || ''},
+      {label: 'Lexical Resource', value: result.detailedFeedback['lexical_resource'] || ''},
+      {label: 'Grammatical Range and Accuracy', value: result.detailedFeedback['grammatical_range'] || ''}
+    ]"
+  ></app-result-card>
+  <div class="surface-card" *ngIf="result?.sampleAnswer">
+    <h3>Sample Answer</h3>
+    <p>{{ result?.sampleAnswer }}</p>
+  </div>
+</app-layout>

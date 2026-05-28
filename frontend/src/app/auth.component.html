@@ -1,0 +1,47 @@
+<div class="auth-container">
+    <div class="auth-card">
+        <h1>{{ translations['welcome'] || 'Welcome' }} to IELTS Speaking Evaluator</h1>
+        <div class="logo">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="#4F46E5" stroke-width="2"/>
+                <path d="M8 14C8 14 9.5 16 12 16C14.5 16 16 14 16 14M9 9H9.01M15 9H15.01" stroke="#4F46E5" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <form (ngSubmit)="onSubmit()" class="auth-form">
+            <div class="form-group">
+                <label for="username">{{ translations['email'] || 'Email' }}</label>
+                <input 
+                    type="text" 
+                    id="username" 
+                    [(ngModel)]="username" 
+                    name="username" 
+                    placeholder="{{ translations['enter_email'] || 'Enter your email' }}"
+                    required
+                >
+            </div>
+            <div class="form-group">
+                <label for="password">{{ translations['password'] || 'Password' }}</label>
+                <input 
+                    type="password" 
+                    id="password" 
+                    [(ngModel)]="password" 
+                    name="password" 
+                    placeholder="{{ translations['enter_password'] || 'Enter your password' }}"
+                    required
+                >
+            </div>
+            <button type="submit" [disabled]="loading">
+                <span *ngIf="!loading">{{ translations['sign_in'] || 'Sign In' }}</span>
+                <span *ngIf="loading">{{ translations['authenticating'] || 'Authenticating...' }}</span>
+            </button>
+            <div *ngIf="errorMessage" class="error-message">
+                {{ errorMessage }}
+            </div>
+        </form>
+        <div class="language-switcher">
+            <button (click)="changeLanguage('en')" [class.active]="currentLang === 'en'">EN</button>
+            <button (click)="changeLanguage('ru')" [class.active]="currentLang === 'ru'">RU</button>
+            <button (click)="changeLanguage('kk')" [class.active]="currentLang === 'kk'">KK</button>
+        </div>
+    </div>
+</div>

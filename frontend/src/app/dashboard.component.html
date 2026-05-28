@@ -1,0 +1,47 @@
+<div class="dashboard-container">
+  <header class="header">
+    <h1>IELTS Simulation Dashboard</h1>
+    <button class="logout-btn" (click)="logout()">Logout</button>
+  </header>
+
+  <div class="mode-switch">
+    <button [class.active]="selectedMode === 'practice'" (click)="setMode('practice')">Practice Mode</button>
+    <button [class.active]="selectedMode === 'exam'" (click)="setMode('exam')">Exam Mode</button>
+  </div>
+
+  <p class="mode-description" *ngIf="selectedMode === 'practice'">
+    Choose any module and practice independently.
+  </p>
+  <p class="mode-description" *ngIf="selectedMode === 'exam'">
+    Complete modules in exam order: Speaking -> Listening -> Reading -> Writing.
+  </p>
+
+  <section class="module-grid">
+    <article class="module-card" *ngFor="let module of modules">
+      <h3>{{ module.title }}</h3>
+      <p>{{ module.description }}</p>
+      <div *ngIf="module.title === 'Reading' || module.title === 'Listening'" class="test-picker">
+        <label>Select test:</label>
+        <select
+          *ngIf="module.title === 'Reading'"
+          [(ngModel)]="selectedTests.READING"
+        >
+          <option *ngFor="let test of testsByModule.READING" [ngValue]="test.id">
+            {{ test.title }} - {{ test.attempted ? 'Completed' : 'Not completed' }}
+          </option>
+        </select>
+        <select
+          *ngIf="module.title === 'Listening'"
+          [(ngModel)]="selectedTests.LISTENING"
+        >
+          <option *ngFor="let test of testsByModule.LISTENING" [ngValue]="test.id">
+            {{ test.title }} - {{ test.attempted ? 'Completed' : 'Not completed' }}
+          </option>
+        </select>
+      </div>
+      <button (click)="openModule(module.route)">
+        {{ selectedMode === 'exam' ? 'Start in Exam Mode' : 'Start Practice' }}
+      </button>
+    </article>
+  </section>
+</div>

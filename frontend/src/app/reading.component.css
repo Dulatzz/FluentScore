@@ -1,0 +1,51 @@
+.split-layout {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 16px;
+}
+
+.selector-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.selector-row select {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.scroll-panel {
+  max-height: 520px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.questions {
+  max-height: 620px;
+  overflow-y: auto;
+}
+
+.question-item {
+  margin-bottom: 12px;
+}
+
+input {
+  width: 100%;
+  margin-top: 4px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.review-panel {
+  margin-top: 16px;
+}

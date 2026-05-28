@@ -1,0 +1,52 @@
+<app-layout title="Listening Module ({{ mode | titlecase }})" (back)="backToDashboard()">
+  <div header-actions class="surface-card selector-row">
+    <label>Choose Listening Test</label>
+    <select [(ngModel)]="selectedTaskId" (change)="loadTask()">
+      <option *ngFor="let test of tests" [ngValue]="test.id">
+        {{ test.title }} - {{ test.attempted ? 'Completed' : 'Not completed' }}
+      </option>
+    </select>
+  </div>
+
+  <div class="surface-card" *ngIf="task">
+    <h2>{{ task.title }}</h2>
+    <audio
+      #audioPlayer
+      [src]="task.audio_url"
+      (timeupdate)="onTimeUpdate()"
+      (seeking)="onSeeking()"
+    ></audio>
+    <div class="player">
+      <button class="primary-btn" (click)="playPause()">Play/Pause</button>
+      <div class="time">{{ currentTime | number:'1.0-0' }} / {{ duration | number:'1.0-0' }} sec</div>
+      <app-progress-bar [current]="currentTime" [total]="duration || 1"></app-progress-bar>
+    </div>
+  </div>
+
+  <div class="surface-card questions" *ngIf="task">
+    <app-progress-bar [current]="result?.scaled_correct_out_of_40 || 0" [total]="40"></app-progress-bar>
+    <div *ngFor="let q of task.questions" class="question-item">
+      <label>{{ q.question_order }}. {{ q.question_text }}</label>
+      <input [(ngModel)]="answers[q.id]" />
+    </div>
+    <div class="actions">
+      <button class="primary-btn" (click)="submitAnswers()">Submit Listening</button>
+      <button class="secondary-btn" *ngIf="result" (click)="viewCorrectAnswers()">Review Correct Answers</button>
+    </div>
+  </div>
+
+  <app-result-card
+    *ngIf="result"
+    title="Listening Results"
+    [score]="result.band_score"
+    [subtitle]="'Raw: ' + result.raw_correct + '/' + result.total_questions + ', Scaled: ' + result.scaled_correct_out_of_40 + '/40'"
+  ></app-result-card>
+
+  <div class="surface-card review-panel" *ngIf="showReview">
+    <h3>Review Mode</h3>
+    <p *ngFor="let item of reviewAnswers">
+      <strong>{{ item.question_text }}</strong><br />
+      Correct answer: {{ item.correct_answer }}
+    </p>
+  </div>
+</app-layout>

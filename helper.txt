@@ -1,0 +1,8 @@
+to start backend server:
+    1. source venv/bin/activate
+
+    uvicorn backend.main:app --reload
+
+
+to start frontend server:
+    1. ng serve

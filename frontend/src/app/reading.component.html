@@ -1,0 +1,45 @@
+<app-layout title="Reading Module ({{ mode | titlecase }})" (back)="backToDashboard()">
+  <div header-actions class="surface-card selector-row">
+    <label>Choose Reading Test</label>
+    <select [(ngModel)]="selectedTaskId" (change)="loadTask()">
+      <option *ngFor="let test of tests" [ngValue]="test.id">
+        {{ test.title }} - {{ test.attempted ? 'Completed' : 'Not completed' }}
+      </option>
+    </select>
+  </div>
+
+  <div class="split-layout" *ngIf="task">
+    <section class="passage surface-card">
+      <h2>{{ task.title }}</h2>
+      <div class="scroll-panel">
+        <p>{{ task.content }}</p>
+      </div>
+    </section>
+    <section class="questions surface-card">
+      <app-progress-bar [current]="result?.scaled_correct_out_of_40 || 0" [total]="40"></app-progress-bar>
+      <div *ngFor="let q of task.questions" class="question-item">
+        <label>{{ q.question_order }}. {{ q.question_text }}</label>
+        <input [(ngModel)]="answers[q.id]" />
+      </div>
+      <div class="actions">
+        <button class="primary-btn" (click)="submitAnswers()">Submit Reading</button>
+        <button class="secondary-btn" *ngIf="result" (click)="viewCorrectAnswers()">Review Correct Answers</button>
+      </div>
+    </section>
+  </div>
+
+  <app-result-card
+    *ngIf="result"
+    title="Reading Results"
+    [score]="result.band_score"
+    [subtitle]="'Raw: ' + result.raw_correct + '/' + result.total_questions + ', Scaled: ' + result.scaled_correct_out_of_40 + '/40'"
+  ></app-result-card>
+
+  <div class="surface-card review-panel" *ngIf="showReview">
+    <h3>Review Mode</h3>
+    <p *ngFor="let item of reviewAnswers">
+      <strong>{{ item.question_text }}</strong><br />
+      Correct answer: {{ item.correct_answer }}
+    </p>
+  </div>
+</app-layout>

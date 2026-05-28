@@ -1,0 +1,94 @@
+<div class="profile-container">
+    <header class="header">
+        <h1>{{ translations['my_profile'] || 'My Profile' }}</h1>
+        <div class="header-actions">
+            <div class="language-switcher">
+                <button (click)="changeLanguage('en')" [class.active]="currentLang === 'en'">EN</button>
+                <button (click)="changeLanguage('ru')" [class.active]="currentLang === 'ru'">RU</button>
+                <button (click)="changeLanguage('kk')" [class.active]="currentLang === 'kk'">KK</button>
+            </div>
+            <button class="back-btn" (click)="goBack()">← {{ translations['back'] || 'Back' }}</button>
+            <button class="logout-btn" (click)="logout()">{{ translations['logout'] || 'Logout' }}</button>
+        </div>
+    </header>
+    <div class="content" *ngIf="!loading && profile; else loadingState">
+        <div class="profile-wrapper">
+            <div class="avatar-card">
+                <div class="avatar">
+                    <svg width="100" height="100" viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="10" stroke="#4F46E5" stroke-width="2"/>
+                        <circle cx="12" cy="9" r="3" fill="#4F46E5"/>
+                        <path d="M5 19C5.8 15.5 8.5 14 12 14C15.5 14 18.2 15.5 19 19" stroke="#4F46E5" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h2>{{ profile.full_name || 'Unnamed User' }}</h2>
+                <p class="email">{{ profile.email }}</p>
+                <p class="role-badge" [class.admin]="profile.role === 'admin'">
+                    {{ profile.role === 'admin' ? (translations['administrator'] || 'Administrator') : (translations['user'] || 'User') }}
+                </p>
+            </div>
+            <div class="info-sections">
+                <div class="info-card">
+                    <h3>{{ translations['account_details'] || 'Account Details' }}</h3>
+                    <div class="info-item">
+                        <span class="label">{{ translations['email'] || 'Email' }}</span>
+                        <span class="value">{{ profile.email }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">{{ translations['full_name'] || 'Full Name' }}</span>
+                        <span class="value">{{ profile.full_name || (translations['not_specified'] || 'Not specified') }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">{{ translations['joined'] || 'Joined' }}</span>
+                        <span class="value">{{ profile.date_joined | date:'medium' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">{{ translations['role'] || 'Role' }}</span>
+                        <span class="value">{{ profile.role }}</span>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <h3>{{ translations['subscription'] || 'Subscription' }}</h3>
+                    <div class="info-item">
+                        <span class="label">{{ translations['status'] || 'Status' }}</span>
+                        <span class="value subscription-status" [class.premium]="profile.subscription_status === 'premium'">
+                            {{ profile.subscription_status || 'Free' }}
+                        </span>
+                    </div>
+                    <div class="info-item" *ngIf="profile.subscription_start">
+                        <span class="label">{{ translations['started'] || 'Started' }}</span>
+                        <span class="value">{{ profile.subscription_start | date:'medium' }}</span>
+                    </div>
+                    <div class="info-item" *ngIf="profile.subscription_end">
+                        <span class="label">{{ translations['expires'] || 'Expires' }}</span>
+                        <span class="value">{{ profile.subscription_end | date:'medium' }}</span>
+                    </div>
+                    <div class="upgrade-section" *ngIf="profile.subscription_status !== 'premium'">
+                        <button class="upgrade-btn" (click)="upgradeSubscription()">
+                            {{ translations['upgrade_to_premium'] || 'Upgrade to Premium' }}
+                        </button>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <h3>{{ translations['recent_activity'] || 'Recent Activity' }}</h3>
+                    <div class="activity-list">
+                        <div class="activity-item" *ngFor="let progress of recentProgress">
+                            <div class="activity-type">{{ progress.exercise_type }}</div>
+                            <div class="activity-score">Score: {{ progress.score }}</div>
+                            <div class="activity-date">{{ progress.date_completed | date:'short' }}</div>
+                        </div>
+                        <div *ngIf="recentProgress.length === 0">
+                            <p>{{ translations['no_activity'] || 'No recent activity' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <ng-template #loadingState>
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>{{ translations['loading_profile'] || 'Loading your profile...' }}</p>
+        </div>
+    </ng-template>
+</div>
