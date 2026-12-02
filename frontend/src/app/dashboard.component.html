@@ -1,47 +1,118 @@
-<div class="dashboard-container">
-  <header class="header">
-    <h1>IELTS Simulation Dashboard</h1>
-    <button class="logout-btn" (click)="logout()">Logout</button>
-  </header>
+<div class="page">
+  @if (exam.state() && exam.finished()) {
+    <section class="sheet done appear">
+      <div class="row">
+        <h2 class="grow">{{ t('exam_done') }}</h2>
+        <button class="btn btn-sm" (click)="exam.reset()">{{ t('close') }}</button>
+      </div>
+      <dl>@for (s of skills; track s) { <div><dt>{{ t(s) }}</dt><dd class="band">{{ examBand(s) }}</dd></div> }</dl>
+      <p class="small muted">{{ t('exam_done_note') }}</p>
+    </section>
+  }
 
-  <div class="mode-switch">
-    <button [class.active]="selectedMode === 'practice'" (click)="setMode('practice')">Practice Mode</button>
-    <button [class.active]="selectedMode === 'exam'" (click)="setMode('exam')">Exam Mode</button>
+  <div class="top">
+    <section class="sheet">
+      <div class="row head">
+        <h1 class="grow">{{ firstName() ? t('hello', { name: firstName() }) : t('where_you_are') }}</h1>
+        @if (store.overall(); as o) { <p class="overall">{{ t('overall') }} <b class="band">{{ o.toFixed(1) }}</b></p> }
+      </div>
+      @if (store.state() === 'failed') {
+        <p class="note bad"><app-icon name="info" />{{ t('load_failed') }} <button class="textlink" (click)="store.refresh()">{{ t('retry') }}</button></p>
+      } @else {
+        <app-band-ruler [attempts]="store.attempts()" [target]="store.target()" (targetChange)="store.setTarget($event)" />
+        <p class="small muted hint">{{ t('ruler_hint') }}</p>
+      }
+    </section>
+
+    <div class="side">
+      <section class="sheet next">
+        <h2>{{ t('next_step') }}</h2>
+        <p>
+          @if (next().gap === null) { {{ t('next_untested', { skill: t(next().skill) }) }} }
+          @else if (next().gap! > 0) { {{ t('next_gap', { skill: t(next().skill), gap: next().gap!.toFixed(1) }) }} }
+          @else { {{ t('next_reached') }} }
+        </p>
+        <button class="btn btn-main" (click)="open(next().skill)">{{ t(next().skill) }}<app-icon name="arrow" [size]="18" /></button>
+      </section>
+
+      <section class="sheet">
+        <div class="row"><h2 class="grow">{{ t('week') }}</h2><span class="small muted">{{ t('n_sessions', { n: weekTotal() }) }}</span></div>
+        <ol class="week">
+          @for (d of week(); track $index) {
+            <li [class.today]="d.today" [title]="d.full + ': ' + t('n_sessions', { n: d.done })">
+              <span class="col">@for (k of [1, 2, 3, 4]; track k) { <i [class.on]="d.done > 4 - k"></i> }</span>
+              <small>{{ d.label }}</small>
+            </li>
+          }
+        </ol>
+      </section>
+    </div>
   </div>
 
-  <p class="mode-description" *ngIf="selectedMode === 'practice'">
-    Choose any module and practice independently.
-  </p>
-  <p class="mode-description" *ngIf="selectedMode === 'exam'">
-    Complete modules in exam order: Speaking -> Listening -> Reading -> Writing.
-  </p>
-
-  <section class="module-grid">
-    <article class="module-card" *ngFor="let module of modules">
-      <h3>{{ module.title }}</h3>
-      <p>{{ module.description }}</p>
-      <div *ngIf="module.title === 'Reading' || module.title === 'Listening'" class="test-picker">
-        <label>Select test:</label>
-        <select
-          *ngIf="module.title === 'Reading'"
-          [(ngModel)]="selectedTests.READING"
-        >
-          <option *ngFor="let test of testsByModule.READING" [ngValue]="test.id">
-            {{ test.title }} - {{ test.attempted ? 'Completed' : 'Not completed' }}
-          </option>
-        </select>
-        <select
-          *ngIf="module.title === 'Listening'"
-          [(ngModel)]="selectedTests.LISTENING"
-        >
-          <option *ngFor="let test of testsByModule.LISTENING" [ngValue]="test.id">
-            {{ test.title }} - {{ test.attempted ? 'Completed' : 'Not completed' }}
-          </option>
-        </select>
+  <section class="sheet list">
+    <article>
+      <div class="what"><app-icon name="notes" [size]="24" /><div><h2>{{ t('study') }}</h2><p>{{ t('study_about') }}</p></div></div>
+      <div>
+        <div class="cells">@for (s of shelves; track s) { <button class="cell wide" (click)="openPrep(s)">{{ t(s) }}</button> }</div>
+        @if (prep.doneCount(); as n) { <p class="small muted">{{ t('n_done', { n }) }}</p> }
       </div>
-      <button (click)="openModule(module.route)">
-        {{ selectedMode === 'exam' ? 'Start in Exam Mode' : 'Start Practice' }}
-      </button>
+      <button class="btn" (click)="openPrep()">{{ t('open') }}</button>
     </article>
+
+    <article>
+      <div class="what"><app-icon name="mic" [size]="24" /><div><h2>{{ t('speaking') }}</h2><p>{{ t('speaking_about') }}</p></div></div>
+      <div class="cells">
+        @for (p of [1, 2, 3]; track p) { <button class="cell wide" (click)="open('speaking', { part: p })">{{ t('part_n', { n: p }) }}</button> }
+      </div>
+      <button class="btn" (click)="open('speaking')">{{ t('start') }}</button>
+    </article>
+
+    @for (s of ['listening', 'reading']; track s) {
+      @let skill = s === 'listening' ? 'listening' : 'reading';
+      <article>
+        <div class="what"><app-icon [name]="skill === 'listening' ? 'headphones' : 'book'" [size]="24" />
+          <div><h2>{{ t(skill) }}</h2><p>{{ t(skill === 'listening' ? 'listening_about' : 'reading_about') }}</p></div></div>
+        <div>
+          <div class="cells" role="group" [attr.aria-label]="t('choose_test')">
+            @for (x of tests()[skill]; track x.id; let i = $index) {
+              <button class="cell" [class.on]="picked()[skill] === x.id" [class.done]="x.attempted" [attr.aria-pressed]="picked()[skill] === x.id"
+                [title]="x.title + (x.attempted ? ', ' + t('completed') : '')" (click)="pick(skill, x.id)">{{ i + 1 }}</button>
+            }
+          </div>
+          <p class="small muted">{{ t('done_of', { a: doneCount(skill), b: tests()[skill].length }) }}</p>
+        </div>
+        <button class="btn" [disabled]="!picked()[skill]" (click)="open(skill)">{{ t('start') }}</button>
+      </article>
+    }
+
+    <article>
+      <div class="what"><app-icon name="pen" [size]="24" /><div><h2>{{ t('writing') }}</h2><p>{{ t('writing_about') }}</p></div></div>
+      <div class="stack tasks">
+        @for (g of topicGroups(); track g.no) {
+          <div class="cells">
+            <span class="label">Task {{ g.no }}</span>
+            @for (x of g.list; track x.id; let i = $index) {
+              <button class="cell" [class.done]="x.attempted" [title]="x.title" (click)="open('writing', { task_id: x.id })">{{ i + 1 }}</button>
+            }
+            @if (g.no === 2) { <button class="cell wide" (click)="open('writing', { task_id: 'custom' })">{{ t('own_topic') }}</button> }
+          </div>
+        }
+      </div>
+      <button class="btn" (click)="open('writing')">{{ t('start') }}</button>
+    </article>
+  </section>
+
+  <section class="exam">
+    <div class="grow">
+      <h2>{{ t('full_exam') }}</h2>
+      <p>{{ t('full_exam_about') }}</p>
+      @if (exam.failed()) { <p role="alert">{{ t('load_failed') }}</p> }
+    </div>
+    @if (exam.current(); as c) {
+      <button class="btn ghost" (click)="exam.start()">{{ t('exam_restart') }}</button>
+      <button class="btn btn-gold" (click)="exam.open()">{{ t('exam_resume', { skill: t(c) }) }}</button>
+    } @else {
+      <button class="btn btn-gold" (click)="exam.start()">{{ t('exam_start') }}</button>
+    }
   </section>
 </div>

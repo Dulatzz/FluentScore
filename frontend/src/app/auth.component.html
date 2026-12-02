@@ -1,47 +1,59 @@
-<div class="auth-container">
-    <div class="auth-card">
-        <h1>{{ translations['welcome'] || 'Welcome' }} to IELTS Speaking Evaluator</h1>
-        <div class="logo">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="#4F46E5" stroke-width="2"/>
-                <path d="M8 14C8 14 9.5 16 12 16C14.5 16 16 14 16 14M9 9H9.01M15 9H15.01" stroke="#4F46E5" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-        </div>
-        <form (ngSubmit)="onSubmit()" class="auth-form">
-            <div class="form-group">
-                <label for="username">{{ translations['email'] || 'Email' }}</label>
-                <input 
-                    type="text" 
-                    id="username" 
-                    [(ngModel)]="username" 
-                    name="username" 
-                    placeholder="{{ translations['enter_email'] || 'Enter your email' }}"
-                    required
-                >
-            </div>
-            <div class="form-group">
-                <label for="password">{{ translations['password'] || 'Password' }}</label>
-                <input 
-                    type="password" 
-                    id="password" 
-                    [(ngModel)]="password" 
-                    name="password" 
-                    placeholder="{{ translations['enter_password'] || 'Enter your password' }}"
-                    required
-                >
-            </div>
-            <button type="submit" [disabled]="loading">
-                <span *ngIf="!loading">{{ translations['sign_in'] || 'Sign In' }}</span>
-                <span *ngIf="loading">{{ translations['authenticating'] || 'Authenticating...' }}</span>
-            </button>
-            <div *ngIf="errorMessage" class="error-message">
-                {{ errorMessage }}
-            </div>
-        </form>
-        <div class="language-switcher">
-            <button (click)="changeLanguage('en')" [class.active]="currentLang === 'en'">EN</button>
-            <button (click)="changeLanguage('ru')" [class.active]="currentLang === 'ru'">RU</button>
-            <button (click)="changeLanguage('kk')" [class.active]="currentLang === 'kk'">KK</button>
-        </div>
+<main class="wrap">
+  <section class="left">
+    <div class="bar">
+      <span class="brand"><img src="mark.svg" width="30" height="30" alt="" />FluentScore</span>
+      <div class="seg" role="group" [attr.aria-label]="t('language')">
+        @for (l of langs; track l) { <button type="button" [attr.aria-pressed]="i18n.lang() === l" (click)="i18n.set(l)">{{ l.toUpperCase() }}</button> }
+      </div>
     </div>
-</div>
+
+    <form class="form" (ngSubmit)="submit()">
+      <div>
+        <h1>{{ t(mode() === 'in' ? 'auth_title' : 'reg_title') }}</h1>
+        <p class="muted">{{ t(mode() === 'in' ? 'auth_lead' : 'reg_lead') }}</p>
+      </div>
+      <div class="seg wide" role="group" [attr.aria-label]="t('account')">
+        <button type="button" [attr.aria-pressed]="mode() === 'in'" (click)="switchTo('in')">{{ t('sign_in') }}</button>
+        <button type="button" [attr.aria-pressed]="mode() === 'up'" (click)="switchTo('up')">{{ t('create_account') }}</button>
+      </div>
+      @if (mode() === 'up') {
+        <label class="field"><span>{{ t('your_name') }} <small class="muted">{{ t('optional') }}</small></span>
+          <input class="input" name="name" autocomplete="name" maxlength="100" [(ngModel)]="fullName" /></label>
+      }
+      <label class="field"><span>{{ t('email') }}</span>
+        <input class="input" type="email" name="username" autocomplete="username" autofocus required [(ngModel)]="username" /></label>
+      <label class="field"><span>{{ t('password') }}</span>
+        <span class="pw">
+          <input class="input" [type]="visible() ? 'text' : 'password'" name="password" required [(ngModel)]="password"
+            [attr.autocomplete]="mode() === 'in' ? 'current-password' : 'new-password'"
+            [attr.aria-describedby]="mode() === 'up' ? 'pw-rule' : null" />
+          <button type="button" class="btn btn-plain btn-icon btn-sm" [attr.aria-pressed]="visible()" [attr.aria-label]="t('show_password')" [title]="t('show_password')"
+            (click)="visible.set(!visible())"><app-icon name="eye" /></button>
+        </span>
+        @if (mode() === 'up') { <small id="pw-rule" class="muted" [class.ok]="password.length >= 8">{{ t('pw_rule') }}</small> }
+      </label>
+      @if (mode() === 'up') {
+        <label class="check"><input type="checkbox" name="terms" [(ngModel)]="terms" />
+          <span>{{ t('terms_agree') }} <a routerLink="/privacy" target="_blank">{{ t('privacy_link') }}</a>. {{ t('terms_ai_later') }}</span></label>
+      }
+      @if (error(); as e) { <p class="note bad" role="alert"><app-icon name="info" />{{ t(e) }}</p> }
+      <button class="btn btn-main" [disabled]="!ready()">{{ t(loading() ? 'authenticating' : mode() === 'in' ? 'sign_in' : 'create_account') }}</button>
+      <p class="small muted foot"><a routerLink="/privacy">{{ t('privacy') }}</a> · <a [href]="source" target="_blank" rel="noopener">{{ t('source_code') }}</a> · {{ t('open_source_note') }}</p>
+    </form>
+  </section>
+
+  <aside class="right">
+    <div class="deck">
+      <div class="card" [class.turning]="turning()">
+        <p class="task">{{ card().task }}</p>
+        <p>You should say:</p>
+        <ul>@for (p of card().points; track p) { <li>{{ p }}</li> }</ul>
+        <p>{{ card().last }}</p>
+      </div>
+    </div>
+    <div class="under">
+      <p>{{ t('card_hint') }}</p>
+      <button type="button" class="btn turn" (click)="turn()"><app-icon name="shuffle" />{{ t('another_card') }}</button>
+    </div>
+  </aside>
+</main>

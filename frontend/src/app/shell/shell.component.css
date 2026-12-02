@@ -1,0 +1,59 @@
+:host { display: flex; flex-direction: column; min-height: 100vh; }
+main { flex: 1; display: flex; flex-direction: column; }
+.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 24px; min-height: 60px; padding: 0 24px; background: var(--sheet); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 18px; letter-spacing: -.01em; }
+.nav { display: flex; align-self: stretch; flex: 1; gap: 4px; }
+.nav a { position: relative; display: flex; align-items: center; padding: 0 12px; color: var(--ink-2); text-decoration: none; font-weight: 500; }
+.nav a:hover { color: var(--ink); }
+.nav a.on { color: var(--ink); }
+.nav a.on::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 3px; background: var(--gold); }
+.tools { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.tools a.on { background: var(--well); }
+.lang { border: 1px solid transparent; background: transparent; border-radius: var(--r); min-height: 36px; padding: 0 4px; font-size: 14px; font-weight: 500; }
+.lang option { background: var(--sheet); color: var(--ink); }
+.lang:hover { background: var(--well); }
+
+.steps { display: flex; flex: 1; gap: 4px; }
+.steps button { display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 4px 14px; border: 1px solid transparent; border-radius: var(--r); background: none; color: var(--ink-2); font-size: 15px; font-weight: 500; }
+.steps button:hover:not(:disabled):not(.now) { background: var(--well); border-color: var(--line-2); color: var(--ink); }
+.steps .past { color: var(--ok); }
+.steps .past b { color: var(--ink); }
+.steps .now { background: var(--ink); color: var(--sheet); }
+.steps .now b, .steps .now app-icon { color: inherit; }
+.steps + .tools { gap: 8px; }
+.ask { font-size: 18px; }
+
+.bell { position: relative; }
+.bell .btn { position: relative; }
+.dot { position: absolute; top: 2px; right: 1px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--gold); color: var(--on-gold); font: 600 12px/18px var(--sans); text-align: center; }
+.pop { position: absolute; z-index: 30; top: calc(100% + 10px); right: -60px; width: min(360px, calc(100vw - 32px)); max-height: 420px; overflow: auto; padding: 16px; background: var(--sheet); border: 1px solid var(--line-2); border-radius: var(--r-lg); box-shadow: var(--pop); }
+.pop h3 { margin-bottom: 8px; }
+.notice { display: grid; gap: 2px; width: 100%; padding: 10px; border: 0; border-radius: var(--r); background: none; text-align: left; font-size: 15px; }
+.notice:hover { background: var(--well); }
+.notice.new { background: var(--gold-wash); }
+.notice small { color: var(--ink-3); }
+
+.found h3 { margin: 12px 0 4px; }
+.found h3:first-child { margin-top: 0; }
+.hit { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.thread { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 16px; }
+.msg { padding: 10px 12px; border-radius: var(--r); background: var(--well); overflow-wrap: anywhere; }
+.msg.mine { background: var(--blue-wash); }
+.err { color: var(--bad); }
+
+.tabs { display: none; }
+@media (max-width: 1060px) { .nav a { padding: 0 7px; font-size: 15px; } .nav { gap: 0; } .brand span { display: none; } .top { gap: 12px; } }
+@media (max-width: 860px) {
+  .top { padding: 0 12px; min-height: 56px; }
+  .nav { display: none; }
+  .brand span { display: inline; }
+  .tabs { position: fixed; z-index: 20; inset: auto 0 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); background: var(--sheet); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  .tabs.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tabs button { border: 0; background: none; }
+  .tabs button:disabled { color: var(--ok); }
+  .tabs a, .tabs button { display: grid; justify-items: center; gap: 2px; padding: 8px 1px 7px; color: var(--ink-3); text-decoration: none; font-size: 11px; min-width: 0; }
+  .tabs span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .tabs .on { color: var(--ink); box-shadow: inset 0 3px var(--gold); }
+  .steps { display: none; }
+}
+@media (max-width: 480px) { .brand span { display: none; } .tools .btn-icon { width: 36px; } }

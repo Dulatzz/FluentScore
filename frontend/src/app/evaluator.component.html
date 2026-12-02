@@ -1,244 +1,114 @@
-<div class="evaluator-container">
-    <header class="header">
-        <h1>{{ translations['ielts_speaking_evaluation'] || 'IELTS Speaking Evaluation' }}</h1>
-        <div class="header-actions">
-            <div class="language-switcher">
-                <button (click)="changeLanguage('en')" [class.active]="currentLang === 'en'">EN</button>
-                <button (click)="changeLanguage('ru')" [class.active]="currentLang === 'ru'">RU</button>
-                <button (click)="changeLanguage('kk')" [class.active]="currentLang === 'kk'">KK</button>
-            </div>
-            <button class="search-btn" (click)="toggleSearch()">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                    <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
-                    <path d="M20 20L17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                </svg>
-            </button>
-            <button class="profile-btn" (click)="goToProfile()">
-                {{ translations['profile'] || 'Profile' }}
-            </button>
-            <button class="profile-btn" (click)="goToDashboard()">Dashboard</button>
-            <button class="notifications-btn" (click)="toggleNotifications()">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                    <path d="M18 8C18 6.4087 17.3679 4.88258 16.2426 3.75736C15.1174 2.63214 13.5913 2 12 2C10.4087 2 8.88258 2.63214 7.75736 3.75736C6.63214 4.88258 6 6.4087 6 8C6 15 3 17 3 17H21C21 17 18 15 18 8Z" stroke="currentColor" stroke-width="2"/>
-                    <path d="M13.73 21C13.5542 21.3031 13.3018 21.5547 12.9982 21.7295C12.6946 21.9044 12.3504 21.9965 12 21.9965C11.6496 21.9965 11.3054 21.9044 11.0018 21.7295C10.6982 21.5547 10.4458 21.3031 10.27 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                </svg>
-                <span class="notification-badge" *ngIf="unreadNotifications > 0">{{ unreadNotifications }}</span>
-            </button>
-            <button class="admin-btn" *ngIf="userRole === 'admin'" (click)="goToAdmin()">
-                {{ translations['admin_panel'] || 'Admin Panel' }}
-            </button>
-            <button class="logout-btn" (click)="logout()">
-                {{ translations['logout'] || 'Logout' }}
-            </button>
-        </div>
-    </header>
-
-    <!-- Search Modal -->
-    <div class="search-modal" *ngIf="showSearch">
-        <div class="search-overlay" (click)="toggleSearch()"></div>
-        <div class="search-container">
-            <div class="search-header">
-                <h3>{{ translations['search'] || 'Search' }}</h3>
-                <button class="close-btn" (click)="toggleSearch()">×</button>
-            </div>
-            <div class="search-input-group">
-                <input 
-                    type="text" 
-                    [(ngModel)]="searchQuery"
-                    (input)="performSearch()"
-                    placeholder="{{ translations['search_placeholder'] || 'Search users, messages, progress...' }}"
-                >
-            </div>
-            <div class="search-results">
-                <div *ngIf="searchResults?.users?.length">
-                    <h4>{{ translations['users'] || 'Users' }}</h4>
-                    <div class="result-item" *ngFor="let user of searchResults.users">
-                        <span>{{ user.full_name || user.email }}</span>
-                        <button (click)="sendMessageTo(user.email)">{{ translations['message'] || 'Message' }}</button>
-                    </div>
-                </div>
-                <div *ngIf="searchResults?.messages?.length">
-                    <h4>{{ translations['messages'] || 'Messages' }}</h4>
-                    <div class="result-item" *ngFor="let msg of searchResults.messages">
-                        <p>{{ msg.content }}</p>
-                        <small>{{ msg.created_at | date:'short' }}</small>
-                    </div>
-                </div>
-                <div *ngIf="searchResults?.progress?.length">
-                    <h4>{{ translations['progress'] || 'Progress' }}</h4>
-                    <div class="result-item" *ngFor="let prog of searchResults.progress">
-                        <span>{{ prog.exercise_type }}: {{ prog.score }}</span>
-                        <small>{{ prog.date_completed | date:'short' }}</small>
-                    </div>
-                </div>
-                <div *ngIf="!searchResults && searchQuery">
-                    <p>{{ translations['no_results'] || 'No results found' }}</p>
-                </div>
-            </div>
-        </div>
+<div class="page">
+  <div class="page-head">
+    <h1 class="grow">{{ t('speaking') }}</h1>
+    <div class="seg" role="group" [attr.aria-label]="t('exam_part')">
+      @for (p of parts; track p) { <button [attr.aria-pressed]="part() === p" [disabled]="busy()" (click)="setPart(p)">{{ t('part_n', { n: p }) }}</button> }
     </div>
+  </div>
 
-    <!-- Notifications Modal -->
-    <div class="notifications-modal" *ngIf="showNotifications">
-        <div class="notifications-overlay" (click)="toggleNotifications()"></div>
-        <div class="notifications-container">
-            <div class="notifications-header">
-                <h3>{{ translations['notifications'] || 'Notifications' }}</h3>
-                <button class="close-btn" (click)="toggleNotifications()">×</button>
-            </div>
-            <div class="notifications-list">
-                <div *ngFor="let notification of notifications" 
-                     class="notification-item" 
-                     [class.unread]="!notification.is_read">
-                    <div class="notification-content">
-                        <h4>{{ notification.title }}</h4>
-                        <p>{{ notification.content }}</p>
-                        <small>{{ notification.created_at | date:'short' }}</small>
-                    </div>
-                    <button *ngIf="!notification.is_read" 
-                            (click)="markAsRead(notification.notification_id)">
-                        {{ translations['mark_read'] || 'Mark as read' }}
-                    </button>
-                </div>
-                <div *ngIf="notifications.length === 0">
-                    <p>{{ translations['no_notifications'] || 'No notifications' }}</p>
-                </div>
-            </div>
-        </div>
+  <div class="desk">
+    <section class="left">
+      <div class="pick">
+        <label class="grow"><span class="sr">{{ t('topic') }}</span>
+          <select class="input" [ngModel]="topicId()" (ngModelChange)="setTopic($event)" [disabled]="busy()">
+            @for (x of topics; track x.id) { <option [value]="x.id">{{ x.title }}</option> }
+          </select></label>
+        <button class="btn btn-icon" (click)="shuffle()" [disabled]="busy()" [attr.aria-label]="t('random_topic')" [title]="t('random_topic')"><app-icon name="shuffle" /></button>
+      </div>
+
+      @if (part() === 2) {
+        <article class="card">
+          <p class="task">{{ topic().cue.task }}</p>
+          <p>You should say:</p>
+          <ul>@for (p of topic().cue.points; track p) { <li>{{ p }}</li> }</ul>
+          <p>{{ topic().cue.last }}</p>
+          @if (canTalk && state() !== 'rec') { <button class="hear" (click)="say(cueText())"><app-icon [name]="talking() ? 'stop' : 'volume'" [size]="18" />{{ t(talking() ? 'stop_voice' : 'hear_question') }}</button> }
+        </article>
+        <label class="field"><span>{{ t('notes') }}</span>
+          <textarea class="input" rows="5" [(ngModel)]="notes" (ngModelChange)="saveNotes()" [placeholder]="t('notes_hint')"></textarea></label>
+      } @else {
+        <article class="card">
+          @if (state() === 'rec' || state() === 'ready' || state() === 'prep') {
+            <p class="count num">{{ qIndex() + 1 }} / {{ questions().length }}</p>
+            <p class="task one">{{ questions()[qIndex()] }}</p>
+            @if (canTalk && state() !== 'rec') { <button class="hear" (click)="say(questions()[qIndex()])"><app-icon [name]="talking() ? 'stop' : 'volume'" [size]="18" />{{ t(talking() ? 'stop_voice' : 'hear_question') }}</button> }
+          } @else {
+            <ol class="asked">@for (q of questions(); track q; let i = $index) { <li [class.skipped]="i >= marks().length"><span class="num">{{ i + 1 }}</span>{{ q }}</li> }</ol>
+          }
+        </article>
+        <p class="small muted">{{ t(part() === 1 ? 'part1_tip' : 'part3_tip') }}</p>
+      }
+    </section>
+
+    <section class="rec" [attr.aria-label]="t('recorder')">
+      <div class="status">
+        @switch (state()) {
+          @case ('prep') { <span>{{ t('prep') }}</span><b class="num">{{ clock(prepLeft()) }}</b> }
+          @case ('rec') { <span class="live">{{ t('recording') }}</span><b class="num">{{ clock(elapsed()) }}<small> / {{ clock(limit()) }}</small></b> }
+          @case ('ready') { <span>{{ t('ready') }}</span><b class="num">{{ clock(limit()) }}</b> }
+          @case ('sending') { <span>{{ t('analysing') }}</span><b class="num">{{ clock(elapsed()) }}</b> }
+          @default { <span>{{ t('your_take') }}</span><b class="num">{{ clock(playedAt()) }}<small> / {{ clock(elapsed()) }}</small></b> }
+        }
+      </div>
+
+      <div class="trace" [class.dim]="state() === 'sending'">
+        <app-waveform [seekable]="state() === 'review' || state() === 'done'" (seek)="seek($event)" />
+        @if (state() === 'review' || state() === 'done') {
+          @for (m of marks(); track m.n) {
+            <button class="mark num" [style.left.%]="m.at / elapsed() * 100" (click)="seek(m.at / elapsed())" [attr.aria-label]="t('question_n', { n: m.n })" [title]="questions()[m.n - 1]">{{ m.n }}</button>
+          }
+        }
+        @if (state() === 'rec') { <i class="limit" [style.width.%]="elapsed() / limit() * 100"></i> }
+      </div>
+
+      @if (src()) { <audio #audio [src]="src()" (loadedmetadata)="onMeta()" (play)="onPlay()" (pause)="onPause()" (ended)="onPause()"></audio> }
+
+      @if (!scoring() && (state() === 'ready' || state() === 'review')) { <p class="soft"><app-icon name="info" />{{ t('sp_not_configured') }}</p> }
+      @if (error(); as e) { <p class="alert" role="alert"><app-icon name="info" />{{ t(e) }}</p> }
+
+      <div class="keys">
+        @switch (state()) {
+          @case ('ready') {
+            <button class="btn btn-gold big" (click)="begin()"><app-icon [name]="part() === 2 ? 'clock' : 'mic'" />{{ t(part() === 2 ? 'start_prep' : 'start_recording') }}</button>
+            @if (part() === 2) { <button class="btn dark" (click)="record()">{{ t('skip_prep') }}</button> }
+            <span class="hint">{{ t('or_press') }} <kbd>Space</kbd></span>
+          }
+          @case ('prep') { <button class="btn btn-gold big" (click)="record()"><app-icon name="mic" />{{ t('speak_now') }}</button> }
+          @case ('rec') {
+            <button class="btn btn-gold big" (click)="stop()"><app-icon name="stop" />{{ t('stop') }}</button>
+            @if (qIndex() < questions().length - 1) { <button class="btn dark" (click)="nextQuestion()">{{ t('next_question') }}<app-icon name="arrow" [size]="18" /></button> }
+          }
+          @case ('sending') { <span class="hint" role="status">{{ t('analysing_hint') }}</span> }
+          @default {
+            <button class="btn dark btn-icon round" (click)="togglePlay()" [attr.aria-label]="t(playing() ? 'pause' : 'play')"><app-icon [name]="playing() ? 'pause' : 'play'" /></button>
+            @if (state() === 'review') { <button class="btn btn-gold big" (click)="send()">{{ t('send_for_score') }}</button> }
+            <button class="btn dark" (click)="again()">{{ t('record_again') }}</button>
+          }
+        }
+      </div>
+
+      @if ((state() === 'review' || state() === 'done') && speech(); as s) {
+        <dl class="facts">
+          <div><dt>{{ t('talk_share') }}</dt><dd class="num">{{ s.share }}%</dd></div>
+          <div><dt>{{ t('long_pauses') }}</dt><dd class="num">{{ s.pauses }}</dd></div>
+          @if (state() === 'done' && words()) { <div><dt>{{ t('words') }}</dt><dd class="num">{{ words() }}</dd></div> }
+          @if (state() === 'done' && words() && wpm()) { <div><dt>{{ t('wpm') }}</dt><dd class="num">{{ wpm() }}</dd></div> }
+        </dl>
+      }
+      @if (state() === 'review' && askAi()) { <app-ai-consent what="speech" [dark]="true" (allowed)="send()" (declined)="declineAi()" /> }
+      @if (state() === 'review' && aiDeclined()) { <p class="soft"><app-icon name="info" />{{ t('ai_declined_speech') }}</p> }
+      @if (state() === 'review' && scoring() && !askAi()) { <p class="hint small">{{ t('sp_privacy') }}</p> }
+      @if (state() === 'review' && !speech()) { <p class="alert"><app-icon name="info" />{{ t('silence') }}</p> }
+    </section>
+  </div>
+
+  @if (state() === 'done' && report(); as r) {
+    <section class="sheet out appear"><app-speaking-report [report]="r" /><app-ai-flag [progressId]="r.progress_id" kind="speech" /></section>
+  }
+
+  @if (examMode && (state() === 'review' || state() === 'done')) {
+    <div class="row onward">
+      <button class="btn btn-main" (click)="exam.next('speaking', overall())">{{ t(overall() !== null ? 'exam_next' : 'exam_next_unscored') }}<app-icon name="arrow" [size]="18" /></button>
     </div>
-
-    <!-- Main Content -->
-    <div class="content">
-        <div class="recording-card">
-            <h2>{{ translations['record_your_speech'] || 'Record Your Speech' }}</h2>
-            <div class="controls">
-                <button 
-                    class="control-btn" 
-                    [class.recording]="isRecording"
-                    (click)="startRecording()" 
-                    [disabled]="isRecording"
-                >
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                        <path d="M12 1C13.66 1 15 2.34 15 4V12C15 13.66 13.66 15 12 15C10.34 15 9 13.66 9 12V4C9 2.34 10.34 1 12 1Z" fill="currentColor"/>
-                        <path d="M19 12V13C19 17.04 15.93 20.39 12 20.93V23H10V20.93C6.07 20.39 3 17.04 3 13V12H5V13C5 16.31 7.69 19 11 19C14.31 19 17 16.31 17 13V12H19Z" fill="currentColor"/>
-                    </svg>
-                    {{ isRecording ? (translations['recording'] || 'Recording...') : (translations['start_recording'] || 'Start Recording') }}
-                </button>
-                <button 
-                    class="control-btn" 
-                    (click)="stopRecording()" 
-                    [disabled]="!isRecording"
-                >
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                        <rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/>
-                    </svg>
-                    {{ translations['stop_recording'] || 'Stop Recording' }}
-                </button>
-                <button 
-                    class="control-btn submit-btn" 
-                    (click)="sendAudioToServer()" 
-                    [disabled]="!audioBlob"
-                >
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                        <path d="M21.5 12L3 3L7.5 12L3 21L21.5 12Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-                    </svg>
-                    {{ translations['submit_for_evaluation'] || 'Submit for Evaluation' }}
-                </button>
-            </div>
-            <div class="status" *ngIf="statusMessage">
-                {{ statusMessage }}
-            </div>
-            <div class="error-message" *ngIf="errorMessage">
-                {{ errorMessage }}
-            </div>
-        </div>
-
-        <div class="results-section" *ngIf="transcript || geminiResponse">
-            <div class="transcript-card" *ngIf="transcript">
-                <h3>{{ translations['your_speech_transcript'] || 'Your Speech Transcript' }}</h3>
-                <div class="transcript-content">
-                    {{ transcript }}
-                </div>
-            </div>
-            <div class="evaluation-card" *ngIf="geminiResponse">
-                <h3>{{ translations['ielts_evaluation_results'] || 'IELTS Evaluation Results' }}</h3>
-                <div class="score-grid">
-                    <div class="score-item">
-                        <div class="score-label">{{ translations['grammar'] || 'Grammar' }}</div>
-                        <div class="score-value">{{ geminiResponse.grammar }}</div>
-                    </div>
-                    <div class="score-item">
-                        <div class="score-label">{{ translations['vocabulary'] || 'Vocabulary' }}</div>
-                        <div class="score-value">{{ geminiResponse.vocabulary }}</div>
-                    </div>
-                    <div class="score-item">
-                        <div class="score-label">{{ translations['coherence'] || 'Coherence' }}</div>
-                        <div class="score-value">{{ geminiResponse.coherence }}</div>
-                    </div>
-                    <div class="score-item">
-                        <div class="score-label">{{ translations['cohesion'] || 'Cohesion' }}</div>
-                        <div class="score-value">{{ geminiResponse.cohesion }}</div>
-                    </div>
-                    <div class="score-item">
-                        <div class="score-label">{{ translations['task_response'] || 'Task Response' }}</div>
-                        <div class="score-value">{{ geminiResponse.task_response }}</div>
-                    </div>
-                    <div class="score-item overall">
-                        <div class="score-label">{{ translations['overall_score'] || 'Overall Score' }}</div>
-                        <div class="score-value">{{ geminiResponse.overall }}</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Progress Tracking Section -->
-        <div class="progress-card">
-            <h3>{{ translations['your_progress'] || 'Your Progress' }}</h3>
-            <div class="progress-chart">
-                <canvas #progressChart></canvas>
-            </div>
-            <div class="progress-stats">
-                <div class="stat-item">
-                    <span class="stat-label">{{ translations['total_exercises'] || 'Total Exercises' }}</span>
-                    <span class="stat-value">{{ progressStats.totalExercises }}</span>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-label">{{ translations['average_score'] || 'Average Score' }}</span>
-                    <span class="stat-value">{{ progressStats.averageScore | number:'1.1-1' }}</span>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-label">{{ translations['best_score'] || 'Best Score' }}</span>
-                    <span class="stat-value">{{ progressStats.bestScore | number:'1.1-1' }}</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Messaging Section -->
-        <div class="messaging-card">
-            <h3>{{ translations['messages'] || 'Messages' }}</h3>
-            <div class="new-message">
-                <input 
-                    type="text" 
-                    [(ngModel)]="newMessageReceiver"
-                    placeholder="{{ translations['enter_email'] || 'Enter recipient email' }}"
-                >
-                <textarea 
-                    [(ngModel)]="newMessageContent"
-                    placeholder="{{ translations['type_message'] || 'Type your message here...' }}"
-                ></textarea>
-                <button (click)="sendMessage()" [disabled]="!newMessageReceiver || !newMessageContent">
-                    {{ translations['send'] || 'Send' }}
-                </button>
-            </div>
-            <div class="messages-list">
-                <div *ngFor="let message of messages" class="message-item">
-                    <div class="message-header">
-                        <strong>{{ message.sender_email === userEmail ? 'You' : message.sender_email }}</strong>
-                        <small>{{ message.created_at | date:'short' }}</small>
-                    </div>
-                    <p>{{ message.content }}</p>
-                </div>
-            </div>
-        </div>
-    </div>
+  }
 </div>

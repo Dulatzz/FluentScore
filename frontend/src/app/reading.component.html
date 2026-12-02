@@ -1,45 +1,81 @@
-<app-layout title="Reading Module ({{ mode | titlecase }})" (back)="backToDashboard()">
-  <div header-actions class="surface-card selector-row">
-    <label>Choose Reading Test</label>
-    <select [(ngModel)]="selectedTaskId" (change)="loadTask()">
-      <option *ngFor="let test of tests" [ngValue]="test.id">
-        {{ test.title }} - {{ test.attempted ? 'Completed' : 'Not completed' }}
-      </option>
-    </select>
+<div class="room">
+  <div class="bar">
+    <h1>{{ t('reading') }}</h1>
+    @if (!examMode) {
+      <div class="cells tests" role="group" [attr.aria-label]="t('choose_test')">
+        @for (x of tests(); track x.id; let i = $index) {
+          <button class="cell" [class.on]="x.id === taskId()" [class.done]="x.attempted" [attr.aria-pressed]="x.id === taskId()" [title]="x.title" (click)="open(x.id)">{{ i + 1 }}</button>
+        }
+      </div>
+    }
+    @if (parts().length > 1) {
+      <div class="seg passages" role="group" [attr.aria-label]="t('exam_part')">
+        @for (p of parts(); track p.id; let i = $index) { <button [attr.aria-pressed]="index() === i" (click)="showPart(i)">{{ t('passage_n', { n: i + 1 }) }}</button> }
+      </div>
+    }
+    <div class="row tools">
+      <div class="seg" role="group" [attr.aria-label]="t('text_size')">
+        <button (click)="zoom(-1)" [disabled]="size() <= 15" [attr.aria-label]="t('smaller')">A−</button>
+        <button (click)="zoom(1)" [disabled]="size() >= 24" [attr.aria-label]="t('larger')">A+</button>
+      </div>
+      @if (task(); as task) {
+        <app-timer [minutes]="totalMinutes()" [keep]="examMode ? 'reading' : null" [running]="!result()" (expired)="examMode && submit(true)" />
+      }
+    </div>
   </div>
 
-  <div class="split-layout" *ngIf="task">
-    <section class="passage surface-card">
-      <h2>{{ task.title }}</h2>
-      <div class="scroll-panel">
-        <p>{{ task.content }}</p>
-      </div>
-    </section>
-    <section class="questions surface-card">
-      <app-progress-bar [current]="result?.scaled_correct_out_of_40 || 0" [total]="40"></app-progress-bar>
-      <div *ngFor="let q of task.questions" class="question-item">
-        <label>{{ q.question_order }}. {{ q.question_text }}</label>
-        <input [(ngModel)]="answers[q.id]" />
-      </div>
-      <div class="actions">
-        <button class="primary-btn" (click)="submitAnswers()">Submit Reading</button>
-        <button class="secondary-btn" *ngIf="result" (click)="viewCorrectAnswers()">Review Correct Answers</button>
-      </div>
-    </section>
-  </div>
+  @if (failed()) {
+    <div class="page"><p class="note bad"><app-icon name="info" />{{ t('load_failed') }} <button class="textlink" (click)="load()">{{ t('retry') }}</button></p></div>
+  }
 
-  <app-result-card
-    *ngIf="result"
-    title="Reading Results"
-    [score]="result.band_score"
-    [subtitle]="'Raw: ' + result.raw_correct + '/' + result.total_questions + ', Scaled: ' + result.scaled_correct_out_of_40 + '/40'"
-  ></app-result-card>
+  @if (task(); as task) {
+    <div class="seg switch" role="group">
+      <button [attr.aria-pressed]="pane() === 'text'" (click)="pane.set('text')">{{ t('text') }}</button>
+      <button [attr.aria-pressed]="pane() === 'questions'" (click)="pane.set('questions')">{{ t('questions') }}</button>
+    </div>
+    <div class="work" #work [style.--split]="split() + '%'" [attr.data-pane]="pane()">
+      <article class="text" #text [style.fontSize.px]="size()" (mouseup)="onSelect()" (keyup)="onSelect()" (scroll)="selection.set(null)">
+        <h2>{{ task.title }}</h2>
+        @for (par of paragraphs(); track par.p) {
+          <div class="par"><b class="letter" aria-hidden="true">{{ par.letter }}</b><p [attr.data-p]="par.p">@for (part of par.parts; track $index) {@if (part.mark; as m) {<mark (click)="unmark(m)" [title]="t('remove_highlight')">{{ part.text }}</mark>} @else {<span>{{ part.text }}</span>}}</p></div>
+        }
+        <p class="tip small muted">{{ t('highlight_tip') }}</p>
+      </article>
+      <div class="divider" role="separator" tabindex="0" aria-orientation="vertical" [attr.aria-label]="t('resize')" [attr.aria-valuenow]="split()"
+        (pointerdown)="grab($event)" (pointermove)="drag($event)" (pointerup)="drop()" (pointercancel)="drop()" (keydown)="splitKey($event)"></div>
+      <section class="side" #side>
+        @if (result(); as r) {
+          <div class="result appear">
+            <app-band-result [band]="r.band_score">
+              <p class="small muted">{{ t('raw_score', { a: r.raw_correct, b: r.total_questions }) }}</p>
+            </app-band-result>
+            <div class="row">
+              @if (examMode) { <button class="btn btn-main" (click)="exam.next('reading', r.band_score)">{{ t('exam_next') }}<app-icon name="arrow" [size]="18" /></button> }
+              @else {
+                <button class="btn btn-main" (click)="nextTest()">{{ t('next_test') }}</button>
+                <button class="btn" (click)="again()">{{ t('try_again') }}</button>
+              }
+            </div>
+          </div>
+        }
+        <p class="range small muted">{{ t('questions') }} {{ range() }}</p>
+        <app-questions [questions]="questions()" [answers]="answers()" [flags]="flags()" [result]="result()" (answered)="answer($event)" (flagged)="flag($event)" />
+      </section>
+    </div>
 
-  <div class="surface-card review-panel" *ngIf="showReview">
-    <h3>Review Mode</h3>
-    <p *ngFor="let item of reviewAnswers">
-      <strong>{{ item.question_text }}</strong><br />
-      Correct answer: {{ item.correct_answer }}
-    </p>
-  </div>
-</app-layout>
+    <footer class="foot">
+      <app-question-nav (click)="pane.set('questions')" (chosen)="goTo($event)" [current]="index()" [names]="partNames()" [questions]="all()" [answers]="answers()" [flags]="flags()" [result]="result()" />
+      @if (!result()) {
+        <div class="row">
+          @if (submitState() === 'confirm') { <span class="small">{{ t('unanswered', { n: missing() }) }}</span> }
+          @if (submitState() === 'failed') { <span class="small err" role="alert">{{ t('submit_failed') }}</span> }
+          <button class="btn btn-main" [disabled]="submitState() === 'sending'" (click)="submit()">{{ t(submitState() === 'sending' ? 'checking' : submitState() === 'confirm' ? 'submit_anyway' : 'submit') }}</button>
+        </div>
+      }
+    </footer>
+  }
+
+  @if (selection(); as s) {
+    <button class="hl appear" [style.left.px]="s.x" [style.top.px]="s.y" (mousedown)="$event.preventDefault()" (click)="highlight()">{{ t('highlight') }}</button>
+  }
+</div>

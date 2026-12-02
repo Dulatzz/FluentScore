@@ -1,292 +1,92 @@
-import { Component, OnInit, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import Chart from 'chart.js/auto';
+import { AdminUser, AiFeedbackItem, ApiService } from './core/api';
+import { AuthService } from './core/auth';
+import { DICT } from './core/dict';
+import { I18n } from './core/i18n';
+import { IconComponent } from './shared/icon.component';
+
+type Tab = 'users' | 'ai_reports' | 'statistics' | 'translations';
 
 @Component({
-  standalone: true,
   selector: 'app-admin',
-  imports: [CommonModule, FormsModule],
+  standalone: true,
+  imports: [FormsModule, IconComponent],
   templateUrl: './admin.component.html',
-  styleUrls: ['./admin.component.css']
+  styleUrl: './admin.component.css'
 })
-export class AdminComponent implements OnInit, AfterViewInit {
-  @ViewChild('usersChart') usersChartRef!: ElementRef;
-  @ViewChild('activityChart') activityChartRef!: ElementRef;
-  
-  activeTab: string = 'users';
-  users: any[] = [];
-  filteredUsers: any[] = [];
-  userSearchQuery: string = '';
-  stats: any = {
-    totalUsers: 0,
-    activeUsers: 0,
-    premiumUsers: 0,
-    totalExercises: 0
-  };
-  translationsList: any[] = [];
-  newTranslationKey: string = '';
-  settings: any = {
-    maxFileSize: 10,
-    defaultLanguage: 'en',
-    enableRegistration: true
-  };
-  currentLang: string = 'en';
-  translations: any = {};
-  private usersChart: any;
-  private activityChart: any;
+export class AdminComponent {
+  private api = inject(ApiService);
+  private router = inject(Router);
+  readonly auth = inject(AuthService);
+  readonly i18n = inject(I18n);
+  readonly t = this.i18n.t;
+  readonly tabs: Tab[] = ['users', 'ai_reports', 'statistics', 'translations'];
+  readonly tab = signal<Tab>('users');
+  readonly users = signal<AdminUser[]>([]);
+  /** Reports that an AI band looked wrong; a person reads each one. */
+  readonly reports = signal<AiFeedbackItem[]>([]);
+  readonly openReports = computed(() => this.reports().filter((r) => r.status !== 'done').length);
+  readonly failed = signal(false);
+  readonly query = signal('');
+  readonly role = signal('');
+  readonly plan = signal('');
+  readonly saved = signal<Record<number, 'ok' | 'bad'>>({});
+  readonly confirmId = signal<number | null>(null);
 
-  constructor(
-    private http: HttpClient,
-    private router: Router
-  ) {}
-
-  ngOnInit() {
-    this.checkAdminAccess();
-    this.loadTranslations();
-    this.loadUsers();
-    this.loadStats();
-    this.loadTranslationsList();
-  }
-
-  ngAfterViewInit() {
-    setTimeout(() => {
-      this.initCharts();
-    }, 1000);
-  }
-
-  checkAdminAccess() {
-    const auth = localStorage.getItem('auth');
-    const userRole = localStorage.getItem('userRole');
-    
-    if (!auth || userRole !== 'admin') {
-      this.router.navigate(['/evaluator']);
-    }
-  }
-
-  loadTranslations() {
-    const lang = localStorage.getItem('language') || 'en';
-    this.currentLang = lang;
-    
-    this.http.get<any>(`http://localhost:8000/translations/${lang}`)
-      .subscribe({
-        next: (data) => {
-          this.translations = data;
-        },
-        error: (err) => {
-          console.error('Error loading translations:', err);
-        }
-      });
-  }
-
-  changeLanguage(lang: string) {
-    this.currentLang = lang;
-    localStorage.setItem('language', lang);
-    this.loadTranslations();
-  }
-
-  loadUsers() {
-    const auth = localStorage.getItem('auth');
-    const headers = new HttpHeaders({
-      'Authorization': 'Basic ' + auth
-    });
-    
-    this.http.get<any[]>('http://localhost:8000/admin/users', { headers })
-      .subscribe({
-        next: (data) => {
-          this.users = data;
-          this.filteredUsers = [...data];
-          this.updateStats();
-        },
-        error: (err) => {
-          console.error('Error loading users:', err);
-          if (err.status === 403) {
-            this.router.navigate(['/evaluator']);
-          }
-        }
-      });
-  }
-
-  filterUsers() {
-    if (!this.userSearchQuery.trim()) {
-      this.filteredUsers = [...this.users];
-      return;
-    }
-    
-    const query = this.userSearchQuery.toLowerCase();
-    this.filteredUsers = this.users.filter(user =>
-      user.email.toLowerCase().includes(query) ||
-      (user.full_name && user.full_name.toLowerCase().includes(query)) ||
-      user.role.toLowerCase().includes(query)
-    );
-  }
-
-  updateUser(user: any) {
-    const auth = localStorage.getItem('auth');
-    const headers = new HttpHeaders({
-      'Authorization': 'Basic ' + auth,
-      'Content-Type': 'application/x-www-form-urlencoded'
-    });
-    
-    const body = new URLSearchParams();
-    if (user.full_name) body.set('full_name', user.full_name);
-    if (user.subscription_status) body.set('subscription_status', user.subscription_status);
-    if (user.role) body.set('role', user.role);
-    
-    this.http.post(`http://localhost:8000/admin/users/${user.user_id}`, body.toString(), { headers })
-      .subscribe({
-        next: () => {
-          console.log('User updated successfully');
-        },
-        error: (err) => {
-          console.error('Error updating user:', err);
-        }
-      });
-  }
-
-  deleteUser(userId: number) {
-    if (!confirm(this.translations['confirm_delete'] || 'Are you sure you want to delete this user?')) {
-      return;
-    }
-    
-    const auth = localStorage.getItem('auth');
-    const headers = new HttpHeaders({
-      'Authorization': 'Basic ' + auth
-    });
-    
-    this.http.delete(`http://localhost:8000/admin/users/${userId}`, { headers })
-      .subscribe({
-        next: () => {
-          this.loadUsers();
-        },
-        error: (err) => {
-          console.error('Error deleting user:', err);
-        }
-      });
-  }
-
-  loadStats() {
-    // В реальном приложении здесь будет API для статистики
-    // Пока используем примерные данные
-    this.stats = {
-      totalUsers: this.users.length,
-      activeUsers: Math.floor(this.users.length * 0.7),
-      premiumUsers: this.users.filter(u => u.subscription_status === 'premium').length,
-      totalExercises: 150
-    };
-  }
-
-  updateStats() {
-    this.stats.totalUsers = this.users.length;
-    this.stats.premiumUsers = this.users.filter(u => u.subscription_status === 'premium').length;
-  }
-
-  loadTranslationsList() {
-    // В реальном приложении здесь будет API для загрузки переводов
-    // Пока используем статические данные
-    this.translationsList = [
-      { key: 'welcome', en: 'Welcome', ru: 'Добро пожаловать', kk: 'Қош келдіңіз' },
-      { key: 'login', en: 'Login', ru: 'Вход', kk: 'Кіру' },
-      { key: 'logout', en: 'Logout', ru: 'Выход', kk: 'Шығу' },
-      { key: 'profile', en: 'Profile', ru: 'Профиль', kk: 'Профиль' },
-      { key: 'search', en: 'Search', ru: 'Поиск', kk: 'Іздеу' }
+  readonly filtered = computed(() => {
+    const q = this.query().trim().toLowerCase();
+    return this.users().filter((u) =>
+      (!q || u.email.toLowerCase().includes(q) || (u.full_name ?? '').toLowerCase().includes(q))
+      && (!this.role() || u.role === this.role()) && (!this.plan() || (u.subscription_status || 'free') === this.plan()));
+  });
+  readonly stats = computed(() => {
+    const all = this.users(), month = Date.now() - 30 * 864e5;
+    return [
+      { key: 'total_users' as const, n: all.length },
+      { key: 'premium_users' as const, n: all.filter((u) => u.subscription_status === 'premium').length },
+      { key: 'trial_users' as const, n: all.filter((u) => u.subscription_status === 'trial').length },
+      { key: 'admins' as const, n: all.filter((u) => u.role === 'admin').length },
+      { key: 'new_users' as const, n: all.filter((u) => new Date(u.date_joined).getTime() > month).length }
     ];
-  }
+  });
+  readonly strings = computed(() => {
+    const q = this.query().trim().toLowerCase();
+    return Object.entries(DICT).map(([key, v]) => ({ key, v })).filter((r) => !q || (r.key + r.v.join(' ')).toLowerCase().includes(q));
+  });
 
-  saveTranslation(translation: any) {
-    // В реальном приложении здесь будет API для сохранения переводов
-    console.log('Saving translation:', translation);
-    alert(this.translations['translation_saved'] || 'Translation saved!');
-  }
+  constructor() { this.load(); }
 
-  addTranslation() {
-    if (!this.newTranslationKey.trim()) {
-      return;
-    }
-    
-    this.translationsList.push({
-      key: this.newTranslationKey,
-      en: '',
-      ru: '',
-      kk: ''
+  load(): void {
+    this.failed.set(false);
+    this.api.users().subscribe({
+      next: (u) => this.users.set(u),
+      error: (e: HttpErrorResponse) => { if (e.status === 403) this.router.navigate(['/dashboard']); else this.failed.set(true); }
     });
-    
-    this.newTranslationKey = '';
+    this.api.adminAiFeedback().subscribe({ next: (r) => this.reports.set(r), error: () => this.failed.set(true) });
   }
-
-  saveSettings() {
-    // В реальном приложении здесь будет API для сохранения настроек
-    console.log('Saving settings:', this.settings);
-    alert(this.translations['settings_saved'] || 'Settings saved!');
+  resolve(r: AiFeedbackItem): void {
+    this.api.aiFeedbackDone(r.id).subscribe({
+      next: () => this.reports.update((l) => l.map((x) => x.id === r.id ? { ...x, status: 'done' } : x)),
+      error: () => this.failed.set(true)
+    });
   }
-
-  initCharts() {
-    if (this.usersChartRef) {
-      this.usersChart = new Chart(this.usersChartRef.nativeElement, {
-        type: 'doughnut',
-        data: {
-          labels: ['Free', 'Premium', 'Admins'],
-          datasets: [{
-            data: [
-              this.users.filter(u => u.subscription_status !== 'premium').length,
-              this.users.filter(u => u.subscription_status === 'premium').length,
-              this.users.filter(u => u.role === 'admin').length
-            ],
-            backgroundColor: [
-              '#e2e8f0',
-              '#4f46e5',
-              '#10b981'
-            ]
-          }]
-        },
-        options: {
-          responsive: true,
-          plugins: {
-            legend: {
-              position: 'bottom'
-            }
-          }
-        }
-      });
-    }
-    
-    if (this.activityChartRef) {
-      this.activityChart = new Chart(this.activityChartRef.nativeElement, {
-        type: 'bar',
-        data: {
-          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-          datasets: [{
-            label: 'Active Users',
-            data: [65, 59, 80, 81, 56, 55],
-            backgroundColor: '#4f46e5'
-          }]
-        },
-        options: {
-          responsive: true,
-          plugins: {
-            legend: {
-              display: false
-            }
-          },
-          scales: {
-            y: {
-              beginAtZero: true
-            }
-          }
-        }
-      });
-    }
+  update(u: AdminUser, patch: Partial<AdminUser>): void {
+    const next = { ...u, ...patch };
+    const note = (v: 'ok' | 'bad') => this.saved.update((s) => ({ ...s, [u.user_id]: v }));
+    this.api.updateUser(next).subscribe({
+      next: () => { this.users.update((l) => l.map((x) => x.user_id === u.user_id ? next : x)); note('ok'); },
+      error: () => { this.users.update((l) => l.map((x) => x.user_id === u.user_id ? { ...u } : x)); note('bad'); }
+    });
   }
-
-  goBack() {
-    this.router.navigate(['/dashboard']);
-  }
-
-  logout() {
-    localStorage.removeItem('auth');
-    localStorage.removeItem('userRole');
-    this.router.navigate(['/']);
+  remove(u: AdminUser): void {
+    if (this.confirmId() !== u.user_id) { this.confirmId.set(u.user_id); return; }
+    this.confirmId.set(null);
+    this.api.deleteUser(u.user_id).subscribe({
+      next: () => this.users.update((l) => l.filter((x) => x.user_id !== u.user_id)),
+      error: () => this.saved.update((s) => ({ ...s, [u.user_id]: 'bad' }))
+    });
   }
 }
