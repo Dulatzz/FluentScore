@@ -1,0 +1,66 @@
+<div class="page">
+  <div class="page-head">
+    <div class="grow"><h1>{{ t('study') }}</h1><p>{{ t('study_lead') }}</p></div>
+    <div class="seg" role="group" [attr.aria-label]="t('study')">
+      @for (x of tabs; track x) {
+        <button [attr.aria-pressed]="tab() === x" (click)="show(x)">{{ t(x === 'words' ? 'my_words' : x) }}@if (x === 'words' && words().length) { <span class="num n">{{ words().length }}</span> }</button>
+      }
+    </div>
+  </div>
+
+  @if (resume(); as r) {
+    <a class="resume" [routerLink]="r.link"><span>{{ t('continue_with') }}</span><b class="grow">{{ r.title }}</b><app-icon name="arrow" /></a>
+  }
+
+  @switch (tab()) {
+    @case ('rules') {
+      <div class="cols">
+        @for (g of groups; track g.skill) {
+          <section class="sheet">
+            <div class="row"><h2 class="grow">{{ t('rules_for', { skill: t(g.skill) }) }}</h2><span class="small muted num">{{ doneOf('rules', g.rules) }} / {{ g.rules.length }}</span></div>
+            <ol>
+              @for (r of g.rules; track r.id; let i = $index) {
+                <li><a [routerLink]="['/prep/rules', r.id]" [class.done]="store.isDone('rules', r.id)">
+                  <span class="no num">@if (store.isDone('rules', r.id)) { <app-icon name="check" [size]="18" /> } @else { {{ i + 1 }} }</span>
+                  <span class="grow"><b>{{ i18n.pick(r.title) }}</b><small>{{ i18n.pick(r.lead) }}</small></span>
+                  <span class="meta">{{ t('n_min', { n: r.minutes }) }}</span>
+                </a></li>
+              }
+            </ol>
+          </section>
+        }
+      </div>
+    }
+    @case ('words') {
+      <section class="sheet">
+        @if (words().length) {
+          <div class="row"><h2 class="grow">{{ t('my_words') }}</h2><button class="btn btn-sm" [attr.aria-pressed]="hidden()" (click)="hide()">{{ t(hidden() ? 'show_meanings' : 'hide_meanings') }}</button></div>
+          <ul class="words">
+            @for (w of words(); track w.word) {
+              <li>
+                <b>{{ w.word }}</b>
+                @if (hidden() && !revealed().has(w.word)) { <button class="textlink" (click)="reveal(w.word)">{{ t('reveal') }}</button> } @else { <span>{{ w.meaning }}</span> }
+                <button class="btn btn-plain btn-icon btn-sm" [attr.aria-label]="t('forget_word') + ' ' + w.word" [title]="t('forget_word')" (click)="store.toggleWord(w.word)"><app-icon name="x" [size]="18" /></button>
+              </li>
+            }
+          </ul>
+        } @else { <p class="muted">{{ t('no_words') }}</p> }
+      </section>
+    }
+    @default {
+      <section class="sheet">
+        <div class="row"><h2 class="grow">{{ t(tab() === 'texts' ? 'texts' : 'stories') }}</h2>
+          <span class="small muted num">{{ tab() === 'texts' ? doneOf('texts', texts) : doneOf('stories', stories) }} / {{ items().length }}</span></div>
+        <ol>
+          @for (x of items(); track x.id) {
+            <li><a [routerLink]="['/prep', x.shelf, x.id]" [class.done]="store.isDone(x.shelf, x.id)">
+              <span class="no">@if (store.isDone(x.shelf, x.id)) { <app-icon name="check" [size]="18" /> } @else { {{ x.level }} }</span>
+              <span class="grow"><b class="serif">{{ x.title }}</b><small>{{ i18n.pick(x.about) }}</small></span>
+              <span class="meta">{{ t('n_words', { n: x.words }) }}</span>
+            </a></li>
+          }
+        </ol>
+      </section>
+    }
+  }
+</div>

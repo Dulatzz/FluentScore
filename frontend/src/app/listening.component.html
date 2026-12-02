@@ -1,52 +1,111 @@
-<app-layout title="Listening Module ({{ mode | titlecase }})" (back)="backToDashboard()">
-  <div header-actions class="surface-card selector-row">
-    <label>Choose Listening Test</label>
-    <select [(ngModel)]="selectedTaskId" (change)="loadTask()">
-      <option *ngFor="let test of tests" [ngValue]="test.id">
-        {{ test.title }} - {{ test.attempted ? 'Completed' : 'Not completed' }}
-      </option>
-    </select>
+<div class="page">
+  <div class="page-head">
+    <h1>{{ t('listening') }}</h1>
+    @if (!examMode) {
+      <div class="cells grow" role="group" [attr.aria-label]="t('choose_test')">
+        @for (x of tests(); track x.id; let i = $index) {
+          <button class="cell" [class.on]="x.id === taskId()" [class.done]="x.attempted" [attr.aria-pressed]="x.id === taskId()" [title]="t('part_n', { n: x.metadata?.section ?? 1 }) + ': ' + x.title" (click)="open(x.id)">{{ i + 1 }}</button>
+        }
+      </div>
+    } @else if (parts().length) {
+      <span class="grow"></span>
+      <div class="seg" role="group" [attr.aria-label]="t('exam_part')">
+        @for (p of parts(); track p.id; let i = $index) { <button [attr.aria-pressed]="index() === i" (click)="index.set(i)">{{ t('part_n', { n: i + 1 }) }}</button> }
+      </div>
+    }
   </div>
 
-  <div class="surface-card" *ngIf="task">
-    <h2>{{ task.title }}</h2>
-    <audio
-      #audioPlayer
-      [src]="task.audio_url"
-      (timeupdate)="onTimeUpdate()"
-      (seeking)="onSeeking()"
-    ></audio>
-    <div class="player">
-      <button class="primary-btn" (click)="playPause()">Play/Pause</button>
-      <div class="time">{{ currentTime | number:'1.0-0' }} / {{ duration | number:'1.0-0' }} sec</div>
-      <app-progress-bar [current]="currentTime" [total]="duration || 1"></app-progress-bar>
-    </div>
-  </div>
+  @if (failed()) { <p class="note bad"><app-icon name="info" />{{ t('load_failed') }} <button class="textlink" (click)="load()">{{ t('retry') }}</button></p> }
 
-  <div class="surface-card questions" *ngIf="task">
-    <app-progress-bar [current]="result?.scaled_correct_out_of_40 || 0" [total]="40"></app-progress-bar>
-    <div *ngFor="let q of task.questions" class="question-item">
-      <label>{{ q.question_order }}. {{ q.question_text }}</label>
-      <input [(ngModel)]="answers[q.id]" />
-    </div>
-    <div class="actions">
-      <button class="primary-btn" (click)="submitAnswers()">Submit Listening</button>
-      <button class="secondary-btn" *ngIf="result" (click)="viewCorrectAnswers()">Review Correct Answers</button>
-    </div>
-  </div>
+  @if (task(); as task) {
+    @if (result(); as r) {
+      <section class="sheet result appear">
+        <app-band-result [band]="r.band_score"><p class="small muted">{{ t('raw_score', { a: r.raw_correct, b: r.total_questions }) }}</p></app-band-result>
+        <div class="row">
+          @if (examMode) { <button class="btn btn-main" (click)="exam.next('listening', r.band_score)">{{ t('exam_next') }}<app-icon name="arrow" [size]="18" /></button> }
+          @else {
+            <button class="btn btn-main" (click)="nextTest()">{{ t('next_test') }}</button>
+            <button class="btn" (click)="again()">{{ t('try_again') }}</button>
+          }
+        </div>
+      </section>
+    }
 
-  <app-result-card
-    *ngIf="result"
-    title="Listening Results"
-    [score]="result.band_score"
-    [subtitle]="'Raw: ' + result.raw_correct + '/' + result.total_questions + ', Scaled: ' + result.scaled_correct_out_of_40 + '/40'"
-  ></app-result-card>
+    @if (!examMode || !result()) {
+      <section class="player" [class.exam]="examMode" [attr.aria-label]="t('player')">
+        <audio #audio preload="auto" [src]="src()" (loadedmetadata)="onMeta()" (timeupdate)="onTime()" (play)="playing.set(true)"
+          (pause)="playing.set(false)" (ended)="onEnded()" (error)="broken.set(true)"></audio>
 
-  <div class="surface-card review-panel" *ngIf="showReview">
-    <h3>Review Mode</h3>
-    <p *ngFor="let item of reviewAnswers">
-      <strong>{{ item.question_text }}</strong><br />
-      Correct answer: {{ item.correct_answer }}
-    </p>
-  </div>
-</app-layout>
+        @if (examMode) {
+          <div class="line">
+            <div class="row">
+              <h2 class="grow" role="status">
+                @switch (phase()) {
+                  @case ('idle') { {{ t('listen_exam_intro') }} }
+                  @case ('read') { {{ t('listen_read', { part: t('part_n', { n: playPart() + 1 }), range: playRange() }) }} }
+                  @case ('play') { {{ t('listen_play', { part: t('part_n', { n: playPart() + 1 }) }) }} }
+                  @case ('check') { {{ t('listen_check') }} }
+                }
+              </h2>
+              @if (phase() === 'read' || phase() === 'check') { <b class="big num">{{ clock(left()) }}</b> }
+              @if (phase() === 'play') { <b class="big num">{{ clock(at()) }}</b> }
+            </div>
+            <ol class="four">
+              @for (p of parts(); track p.id; let i = $index) {
+                <li><i [style.width.%]="partState(i) === 'heard' ? 100 : partState(i) === 'now' && duration() ? at() / duration() * 100 : 0"></i></li>
+              }
+            </ol>
+            <div class="row opts">
+              @if (phase() === 'idle') { <button class="btn btn-gold" (click)="startExam()"><app-icon name="play" [size]="18" />{{ t('listen_begin') }}</button> }
+              @else if (waiting()) { <button class="btn btn-gold" (click)="resume()"><app-icon name="play" [size]="18" />{{ t('continue_with') }}</button> }
+              @else if (phase() === 'read') { <button class="mini" (click)="listenNow()">{{ t('listen_now') }}</button> }
+              <label class="vol"><app-icon name="volume" [size]="18" /><span class="sr">{{ t('volume') }}</span>
+                <input type="range" min="0" max="1" step="0.05" [ngModel]="volume()" (ngModelChange)="setVolume($event)" /></label>
+              <span class="rule">{{ t('listen_rule_exam') }}</span>
+            </div>
+            @if (broken()) { <p class="alert" role="alert"><app-icon name="info" />{{ t('audio_failed') }}</p> }
+          </div>
+        } @else {
+          <button class="go" (click)="toggle()" [disabled]="broken()" [attr.aria-label]="t(playing() ? 'pause' : 'play')"><app-icon [name]="playing() ? 'pause' : 'play'" [size]="28" /></button>
+          <div class="line">
+            <div class="row"><h2 class="grow">{{ t('part_n', { n: task.metadata?.section ?? 1 }) }}. {{ task.title }}</h2><span class="num">{{ clock(at()) }}<span class="dur"> / {{ duration() ? clock(duration()) : '–:––' }}</span></span></div>
+            <div class="track seekable" (click)="seek($event)">
+              <i class="heard" [style.width.%]="duration() ? heard() / duration() * 100 : 0"></i>
+              <i class="at" [style.width.%]="duration() ? at() / duration() * 100 : 0"></i>
+            </div>
+            <div class="row opts">
+              <button class="mini" (click)="back()" [disabled]="!started()"><app-icon name="back" [size]="18" />{{ t('five_back') }}</button>
+              @for (s of speeds; track s) { <button class="mini num" [class.on]="speed() === s" [attr.aria-pressed]="speed() === s" (click)="setSpeed(s)">{{ s }}×</button> }
+              <label class="vol"><app-icon name="volume" [size]="18" /><span class="sr">{{ t('volume') }}</span>
+                <input type="range" min="0" max="1" step="0.05" [ngModel]="volume()" (ngModelChange)="setVolume($event)" /></label>
+              <span class="rule">{{ t('listen_rule_practice') }}</span>
+            </div>
+            @if (broken()) { <p class="alert" role="alert"><app-icon name="info" />{{ t('audio_failed') }}</p> }
+          </div>
+        }
+      </section>
+    }
+
+    <section class="sheet qs">
+      <div class="task-head"><h2>{{ t('questions') }} {{ range() }}</h2><p class="small muted">{{ task.metadata?.instructions }}</p></div>
+      <app-questions [questions]="questions()" [answers]="answers()" [flags]="flags()" [result]="result()" (answered)="answer($event)" (flagged)="flag($event)" />
+    </section>
+
+    @if (result()) {
+      <details class="sheet script"><summary>{{ t('recording_text') }}</summary>
+        @for (line of transcript(); track $index) { <p>@if (line.who) {<b>{{ line.who }}</b>} {{ line.text }}</p> }
+      </details>
+    }
+
+    <footer class="foot">
+      <app-question-nav [current]="index()" [names]="partNames()" [questions]="all()" [answers]="answers()" [flags]="flags()" [result]="result()" (chosen)="goTo($event)" />
+      @if (!result()) {
+        <div class="row">
+          @if (submitState() === 'confirm') { <span class="small">{{ t('unanswered', { n: missing() }) }}</span> }
+          @if (submitState() === 'failed') { <span class="small err" role="alert">{{ t('submit_failed') }}</span> }
+          <button class="btn btn-main" [disabled]="submitState() === 'sending'" (click)="submit()">{{ t(submitState() === 'sending' ? 'checking' : submitState() === 'confirm' ? 'submit_anyway' : 'submit') }}</button>
+        </div>
+      }
+    </footer>
+  }
+</div>

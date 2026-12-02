@@ -1,0 +1,262 @@
+[
+  {
+    "title": "A Lens for the Sea",
+    "paragraphs": [
+      "For most of its history a lighthouse was little more than a fire on a tower. Wood and coal gave way to oil lamps, and polished mirrors were placed behind the flame, yet much of the light was still lost in directions where no ship would ever see it. On a misty night a captain might notice the tower only when it was already too late to turn.",
+      "The person who changed this was Augustin Fresnel, a French engineer who had begun his career building roads and studied the nature of light in his spare time. In 1819 he was invited to join the commission responsible for the lighthouses of France. He knew that a glass lens could gather light and send it forward in a beam. The difficulty was size. A lens wide enough for a lighthouse would have to be extremely thick in the middle, and such a mass of glass would be heavy, expensive to cast and so deep that it would absorb a good part of the light it was supposed to save.",
+      "Fresnel's answer was to ask which part of the lens actually does the work. Light changes direction only at the surface, where it passes from air into glass or out again. The glass in between contributes nothing but weight. He therefore cut the lens into a series of rings, kept the correct curve on the face of each one and removed the material behind it. The result was thin, could be made in separate pieces, and bent light almost as a solid lens would.",
+      "The first of these lenses was installed in July 1823 at Cordouan, an old and famous lighthouse at the mouth of the Gironde estuary. Fresnel supervised the work there himself. He did not have long to enjoy the success: he died four years later, at the age of thirty-nine. Other countries soon ordered lenses of the same kind, and in time they became the standard equipment of lighthouses.",
+      "Satellite navigation has made the great lights less necessary than they were, and many of the original lenses now stand in museums. The principle, however, is everywhere. Flat ringed lenses are found in car headlights, in theatre lamps, in overhead projectors and in devices that concentrate sunlight to produce power. Wherever a large lens has to be light and cheap, engineers still follow the same rule and leave out the glass that does nothing."
+    ],
+    "questions": [
+      ["tfng", "Before Fresnel, lighthouses used no mirrors.", "FALSE"],
+      ["tfng", "Fresnel began his career as a builder of roads.", "TRUE"],
+      ["tfng", "The commission paid Fresnel more than its other members.", "NOT GIVEN"],
+      ["tfng", "Fresnel was present while the first lens was being installed.", "TRUE"],
+      ["mcq", "What was the main problem with an ordinary lens for a lighthouse?", ["It would break in strong wind", "It would have to be too thick", "It could not be made of glass", "It would send light backwards"], 1],
+      ["mcq", "According to the third paragraph, light changes direction", ["in the middle of the glass", "only in coloured glass", "behind the lens", "at the surface of the glass"], 3],
+      ["mcq", "What is said about the lenses today?", ["They have all been destroyed", "The principle is used in many other devices", "They are cheaper than satellites", "They are used only in theatres"], 1],
+      ["gap", "Fresnel cut the lens into a series of ___ .", "rings"],
+      ["gap", "Cordouan stands at the mouth of the Gironde ___ .", "estuary"],
+      ["gap", "Many of the original lenses can now be seen in ___ .", "museums"],
+      ["para", "why a normal lens would waste light", "B"],
+      ["para", "the part of a lens that adds only weight", "C"],
+      ["para", "uses of the same principle today", "E"]
+    ]
+  },
+  {
+    "title": "The Box That Moved the World",
+    "paragraphs": [
+      "In the middle of the twentieth century a ship could spend as long in port as it did at sea. Its cargo arrived in sacks, barrels, crates and bundles, and every piece had to be lifted, carried and packed by hand. Goods were damaged in the process, and a certain amount simply disappeared. For many products the cost of moving them across the dock was greater than the cost of carrying them across the ocean.",
+      "Malcom McLean knew little about ships, but he knew a great deal about waiting. He owned a trucking company in the United States, and his drivers regularly sat for hours at the harbour while their loads were taken off piece by piece. It occurred to him that the sensible thing to move was not the sack or the barrel but the whole body of the truck. If it could be separated from its wheels, it could be lifted on board, carried to another port and placed on a new set of wheels.",
+      "On 26 April 1956 an old tanker called the Ideal X left Newark for Houston with fifty-eight metal boxes on a specially built deck. In Houston the boxes were lifted straight onto waiting trucks. According to the figures usually quoted, loading a ton of loose cargo by hand at that time cost almost six dollars, while on the Ideal X it cost about sixteen cents.",
+      "The idea itself was not entirely new, since boxes of various kinds had been tried on railways before. What McLean created was a system in which the ship, the crane, the truck and the box were designed to fit one another. The system could grow only if everyone used the same box, and for several years they did not. Companies preferred their own sizes and fittings. International agreement on standard dimensions came in the following decade, and from then on a container packed in one country could travel by road, rail and sea without ever being opened.",
+      "The consequences were not equally welcome everywhere. Old harbours in city centres had no space for cranes and stacks of containers, and business moved to new terminals with deep water and room to expand. Tens of thousands of dockers lost work that had supported whole districts. At the same time, distance became less important to manufacturers. When transport costs almost nothing, a shirt can be woven, cut and sewn in three different countries. The box has no engine and no moving parts, but few machines have done more to change where things are made."
+    ],
+    "questions": [
+      ["tfng", "Cargo was sometimes stolen or lost while it was being loaded by hand.", "TRUE"],
+      ["tfng", "McLean had worked as a ship's captain.", "FALSE"],
+      ["tfng", "The Ideal X had been built to carry containers.", "FALSE"],
+      ["tfng", "The trip from Newark to Houston was delayed by bad weather.", "NOT GIVEN"],
+      ["mcq", "What gave McLean his idea?", ["A visit to a factory", "His drivers' long waits at the harbour", "A railway experiment", "The high price of fuel"], 1],
+      ["mcq", "What was new about McLean's invention?", ["The use of metal", "The size of the ship", "The idea of a box", "Parts that were designed to work together"], 3],
+      ["mcq", "Why did many old harbours lose business?", ["They lacked space", "They were too expensive", "Their dockers refused to work", "They were far from cities"], 0],
+      ["gap", "On the Ideal X, loading a ton of cargo cost about sixteen ___ .", "cents"],
+      ["gap", "At first, companies preferred their own sizes and ___ .", "fittings"],
+      ["gap", "Cheap transport made ___ less important to manufacturers.", "distance"],
+      ["para", "the number of boxes on the first voyage", "C"],
+      ["para", "a need for agreement between companies", "D"],
+      ["para", "the effect of containers on workers", "E"]
+    ]
+  },
+  {
+    "title": "The Return of the Saiga",
+    "paragraphs": [
+      "The saiga is an antelope with the face of an animal from another age. Its large, flexible nose hangs over the mouth and serves as a filter: it warms the freezing air of the steppe in winter and holds back the dust raised by the herd in summer. Saigas once lived beside mammoths. Today almost all of them are found in Kazakhstan, with much smaller numbers in Russia, Uzbekistan and Mongolia.",
+      "At the beginning of this century the species was close to disappearing. After the collapse of the Soviet Union control over hunting weakened, many rural families lost their income, and the horns of the males were in demand for traditional medicine. Within about ten years the world population fell by more than ninety per cent. Because hunters killed males for their horns, the remaining females could not all find a mate, which made recovery even slower.",
+      "Kazakhstan banned hunting, created protected areas on the steppe and, together with international organisations, trained rangers and studied the routes of the herds. Numbers began to rise. Then, in May 2015, disaster struck from an unexpected direction. Females had gathered to give birth when animals started to die, and within a few weeks some two hundred thousand were dead, more than sixty per cent of the entire species. In many of the affected herds not a single animal survived.",
+      "The cause turned out to be a bacterium, Pasteurella multocida, that normally lives in the saiga's throat without doing any harm. Researchers found that the days before the deaths had been unusually warm and humid, and they believe that these conditions allowed the bacterium to multiply and enter the blood. Neither hunters nor industry had anything to do with it.",
+      "What followed surprised even optimists. A female saiga can give birth in her first year and often has twins, so a population that is left in peace grows quickly. An aerial survey published in 2021 counted 842,000 animals in Kazakhstan, compared with 334,000 two years before. In December 2023 the International Union for Conservation of Nature moved the species from Critically Endangered to Near Threatened. Specialists warn that another outbreak may come at any time. Success has also produced a new argument: farmers complain that the herds eat their crops and drink from their ponds, and the country now has to decide how people and a great many saigas can share the same land."
+    ],
+    "questions": [
+      ["tfng", "The saiga's nose is useful in both winter and summer.", "TRUE"],
+      ["tfng", "Saigas are now found only in Kazakhstan.", "FALSE"],
+      ["tfng", "The horns of the saiga were sold mainly in Europe.", "NOT GIVEN"],
+      ["tfng", "The deaths of 2015 were caused by industrial pollution.", "FALSE"],
+      ["mcq", "Why did the loss of males slow down recovery?", ["They protected the young", "Not all females could find a mate", "They knew the migration routes", "They dug for water"], 1],
+      ["mcq", "What do researchers believe allowed the bacterium to spread?", ["Warm and humid weather", "A lack of food", "Contact with farm animals", "Very cold nights"], 0],
+      ["mcq", "Why can saiga numbers grow quickly?", ["They have no natural enemies", "They live for a long time", "Females breed early and often have twins", "They are fed by rangers"], 2],
+      ["gap", "Pasteurella multocida normally lives in the saiga's ___ .", "throat"],
+      ["gap", "In 2021 the results of an aerial ___ were published.", "survey"],
+      ["gap", "Farmers complain that the herds eat their ___ .", "crops"],
+      ["para", "the economic situation of rural families", "B"],
+      ["para", "an explanation of a mass death", "D"],
+      ["para", "a conflict between animals and agriculture", "E"]
+    ]
+  },
+  {
+    "title": "A Dam That Brought Back a Sea",
+    "paragraphs": [
+      "In the middle of the twentieth century the Aral Sea was the fourth largest lake in the world. Ships crossed it, fishing fleets worked from ports in the north and the south, and canning factories sent their products all over the Soviet Union. The lake had no outlet. It depended entirely on two rivers, the Syr Darya and the Amu Darya, which carried water from distant mountains across the desert.",
+      "From the 1960s more and more of that water was taken to irrigate fields, above all cotton. The canals were long and often unlined, and a large share of what entered them was lost in the sand. With less water arriving, the lake began to shrink. Ports found themselves far from the shore. The remaining water became too salty for freshwater fish, and the wind lifted salt and farm chemicals from the dry bed and carried them over the villages. By the end of the 1980s the sea had divided into a small northern part and a much larger southern one.",
+      "The northern part, in Kazakhstan, still received the Syr Darya, but its water escaped southwards through a channel and evaporated there. Local people tried to close the gap with a dam made of sand. It worked for a short time and was then destroyed by storms, yet it had shown what was possible. With the support of the World Bank a permanent structure was built, and in August 2005 the Kokaral dam, about twelve kilometres long, was finished.",
+      "The effect was rapid. The level of the northern sea rose to about forty-two metres above sea level, and the shoreline moved back towards the old ports. As fresh water accumulated, the average salt content fell from thirty grams per litre to eight. Species that had survived in the river returned, fishing became a profession again, and processing plants were opened. Young people who would otherwise have left found a reason to stay.",
+      "The success has limits. The southern sea, which receives almost nothing, has continued to dry. The northern part is also less secure than it seemed: in recent years the water has fallen again, catches have dropped, and there are plans to make the dam higher and wider. Nobody expects the Aral Sea of the 1950s to come back. What the dam demonstrates is more modest and perhaps more useful. Even a disaster on this scale can be partly reversed, provided that the goal is small enough to be reached."
+    ],
+    "questions": [
+      ["tfng", "A river carried water from the Aral Sea to the ocean.", "FALSE"],
+      ["tfng", "Much of the water in the irrigation canals never reached the fields.", "TRUE"],
+      ["tfng", "The first dam, made of sand, was paid for by the World Bank.", "FALSE"],
+      ["tfng", "More tourists visit the northern sea than the southern sea.", "NOT GIVEN"],
+      ["mcq", "Which crop is mentioned as the main user of river water?", ["Rice", "Wheat", "Cotton", "Fruit"], 2],
+      ["mcq", "Why did the northern sea lose water before 2005?", ["The Syr Darya had changed its course", "Water flowed to the southern part and evaporated", "Factories pumped it out", "The ports were closed"], 1],
+      ["mcq", "What is the writer's conclusion?", ["The whole sea will soon return", "The dam was a mistake", "Only the southern sea can be saved", "A limited goal can be achieved"], 3],
+      ["gap", "The wind carried salt and farm ___ over the villages.", "chemicals"],
+      ["gap", "The sand dam was destroyed by ___ .", "storms"],
+      ["gap", "The salt content fell to ___ grams per litre. (write a word)", "eight"],
+      ["para", "an industry that once depended on the lake", "A"],
+      ["para", "a first attempt that failed", "C"],
+      ["para", "the return of a profession", "D"]
+    ]
+  },
+  {
+    "title": "Singing Above the Traffic",
+    "paragraphs": [
+      "A bird sings for two main reasons: to keep rivals away and to attract a partner. Both depend on being heard. In a forest the greatest obstacles are leaves and wind, and over thousands of years the voices of forest birds have adapted to them. A city presents a different problem. Engines, tyres and ventilation produce a constant hum that is concentrated in the lower part of the sound range, exactly where many birds place the deepest notes of their songs.",
+      "In 2003 two biologists from Leiden University in the Netherlands, Hans Slabbekoorn and Margriet Peet, published a short study in the journal Nature. They had recorded thirty-two male great tits, common small birds with a yellow breast, in different parts of the city. Some lived beside busy roads and crossings, others in quiet residential streets. For each territory the researchers measured the level of background noise and then analysed the songs.",
+      "Every male had a repertoire of between three and nine types of song. When the recordings were compared, a clear pattern appeared. The noisier the territory, the higher the lowest notes of its owner. Birds in quiet streets used deep notes freely; their neighbours at the crossroads avoided them. By raising the pitch, the city birds kept their songs out of the range that was covered by traffic.",
+      "How do the birds do it? Great tits learn their songs from other birds, and one possibility is that a young male simply copies what he is able to hear. Low songs are drowned by the noise, so they are not passed on. Another is that an adult tries several songs and keeps those that receive an answer. In neither case does anything have to change in the genes, which would help to explain how the difference could arise within the short history of motor traffic.",
+      "Later work found similar differences between town and country birds in other places, including twenty pairs of sites in Britain. The change may have a price. Deep notes can signal size and strength, and a female that prefers them may be less impressed by a high voice. A song adapted to the street may also be less effective in the forest. If birds learn to recognise only the songs of their own surroundings, town and country populations could gradually become strangers to one another. Not every species has the choice. Birds whose songs are fixed at birth, or whose voices are naturally low, cannot raise the pitch, and some of them may be missing from noisy places for that very reason."
+    ],
+    "questions": [
+      ["tfng", "City noise is strongest in the lower part of the sound range.", "TRUE"],
+      ["tfng", "Slabbekoorn and Peet recorded both male and female great tits.", "FALSE"],
+      ["tfng", "Great tits learn their songs from other birds.", "TRUE"],
+      ["tfng", "The study was paid for by the city of Leiden.", "NOT GIVEN"],
+      ["mcq", "What did the researchers compare?", ["The size of the birds", "Noise levels and songs", "The colour of feathers", "The number of nests"], 1],
+      ["mcq", "What was found about birds in noisy territories?", ["They sang at night", "They stopped singing", "Their lowest notes were higher", "They knew more songs"], 2],
+      ["mcq", "Which disadvantage of a high voice is suggested?", ["It attracts enemies", "It requires more food", "It damages the throat", "It may be less attractive to females"], 3],
+      ["gap", "Each male had a ___ of between three and nine types of song.", "repertoire"],
+      ["gap", "Changes in song do not require any change in the ___ .", "genes"],
+      ["gap", "Deep notes can signal size and ___ .", "strength"],
+      ["para", "the purposes of birdsong", "A"],
+      ["para", "two explanations of how birds adapt", "D"],
+      ["para", "possible disadvantages of changing a song", "E"]
+    ]
+  },
+  {
+    "title": "The Coldest Library",
+    "last": true,
+    "paragraphs": [
+      "On the island of Spitsbergen, roughly halfway between Norway and the North Pole, a narrow concrete entrance rises from the side of a mountain. Behind it a tunnel leads more than a hundred metres into the rock, to three halls filled with sealed boxes. The boxes contain seeds. This is the Svalbard Global Seed Vault, opened in 2008, and its task is to keep copies of the collections held by other gene banks around the world.",
+      "There are many such banks, and most of them are far more accessible. Plant breeders write to them when they need a wheat that tolerates heat or a bean that resists a certain disease. But a bank can be lost. A fire, a flood, a war or merely a broken refrigerator is enough to destroy a collection that took decades to assemble. The vault was designed for that situation. It does not breed plants or send seeds to farmers. It stores duplicates and returns them only to the institution that deposited them.",
+      "The place was chosen with care. The mountain is geologically stable and stands well above the present level of the sea. The seeds are kept at minus eighteen degrees Celsius by refrigeration, and if the machines should fail, the permanently frozen ground around the halls would keep them cold for a long time. The air is dry, the island has an airport, and the treaty that governs Svalbard forbids its use for warlike purposes. There is room for about four and a half million samples, each of which normally consists of some five hundred seeds.",
+      "The first withdrawal came sooner than anyone had hoped. One of the most valuable collections of wheat, barley and lentils from dry regions was kept near the Syrian city of Aleppo by a research centre known as ICARDA. When the civil war made work there impossible, its staff could no longer reach the bank freely. Fortunately, most of the collection had already been copied to Svalbard. In 2015 the centre asked for part of its boxes back. The seeds were flown to Lebanon and Morocco, sown, harvested and multiplied, and fresh samples were later returned to the vault.",
+      "The building itself has not been free of trouble. In the autumn of 2016, after unusually high temperatures and heavy rain, water entered the tunnel and froze there. It did not reach the seeds, but it was a warning about a place that had been trusted to stay cold. The entrance was rebuilt to keep water out. A library for the end of the world, it seems, must also be prepared for a change in the weather."
+    ],
+    "questions": [
+      ["tfng", "The vault sends seeds to farmers who ask for them.", "FALSE"],
+      ["tfng", "Seeds are returned only to the institution that deposited them.", "TRUE"],
+      ["tfng", "The treaty on Svalbard forbids its use for war.", "TRUE"],
+      ["tfng", "Most samples in the vault come from Asia.", "NOT GIVEN"],
+      ["mcq", "What would keep the seeds cold if the machines failed?", ["Sea water", "A second power station", "The frozen ground", "Snow brought from outside"], 2],
+      ["mcq", "Why did ICARDA ask for its seeds in 2015?", ["They had become too old", "War had cut it off from its own bank", "It wanted to sell them", "The vault was full"], 1],
+      ["mcq", "What happened in 2016?", ["Water entered the tunnel", "The seeds were damaged", "The vault was closed", "A new hall was opened"], 0],
+      ["gap", "The vault stores ___ of the collections of other banks.", "duplicates"],
+      ["gap", "A normal sample consists of some five ___ seeds.", "hundred"],
+      ["gap", "After the incident the ___ was rebuilt.", "entrance"],
+      ["para", "ways in which a collection can be lost", "B"],
+      ["para", "the temperature at which seeds are kept", "C"],
+      ["para", "seeds being sown and harvested", "D"],
+      ["para", "an unexpected problem with the building", "E"]
+    ]
+  },
+  {
+    "title": "The Fifth Taste",
+    "paragraphs": [
+      "Ask people to list the basic tastes and most will name four: sweet, sour, salty and bitter. For a long time textbooks in Europe and America did the same. Anything else, it was assumed, must be a mixture of these or an effect of smell. The suggestion that the list was incomplete came from a Japanese chemist at the beginning of the twentieth century, and it took nearly a hundred years to be generally accepted.",
+      "Kikunae Ikeda was a professor in Tokyo who had spent some time studying in Germany. He was interested in dashi, the clear stock on which much of Japanese cooking is based. It is made from dried kelp, a large seaweed, and it has a full, pleasant flavour that is difficult to describe. Ikeda thought that he could recognise the same quality in tomatoes, cheese and meat. A popular story says that the idea came to him over a bowl of soup at home, though historians of food treat it with some caution.",
+      "What he did next is well documented. In 1908, after a long series of extractions, he obtained about thirty grams of crystals from twelve kilograms of kelp and identified the substance as glutamic acid. The acid itself was already known to chemists, but nobody had connected it with taste. Ikeda called the taste umami, from a Japanese word meaning delicious, and published his results in 1909.",
+      "He was also a practical man. Glutamate on its own is not convenient in the kitchen, so he looked for a salt of it that would dissolve easily and keep well, and found one in monosodium glutamate. He patented the method, and together with the businessman Saburosuke Suzuki began to sell the seasoning under the name Ajinomoto, which can be translated as 'the origin of flavour'. It became a commercial success long before the idea behind it became a scientific one.",
+      "The reason for the delay was partly language, since the original paper was in Japanese, and partly doubt. Glutamate has little taste by itself and works best in combination with other things, so it could be regarded as a mere flavour enhancer. The argument was settled in the early 2000s, when researchers identified receptors on the tongue that respond to glutamate. One of them, described in the journal Nature in 2002, reacts to most of the amino acids of which proteins are built. From this point of view the fifth taste makes good sense. Sweetness tells the body that food contains energy; umami may tell it that there is protein."
+    ],
+    "questions": [
+      ["tfng", "Textbooks in Europe used to list four basic tastes.", "TRUE"],
+      ["tfng", "Ikeda was the first chemist to discover glutamic acid.", "FALSE"],
+      ["tfng", "Ikeda's paper was written in Japanese.", "TRUE"],
+      ["tfng", "Ikeda disliked the taste of European food.", "NOT GIVEN"],
+      ["mcq", "What is dashi made from, according to the text?", ["Tomatoes", "Meat", "Cheese", "Dried kelp"], 3],
+      ["mcq", "Why did Ikeda choose monosodium glutamate?", ["It dissolves easily and keeps well", "It was cheaper than salt", "It has a stronger smell", "It was already sold in shops"], 0],
+      ["mcq", "What finally settled the argument?", ["The success of Ajinomoto", "A new translation of the paper", "The discovery of receptors on the tongue", "A study of German cooking"], 2],
+      ["gap", "Ikeda obtained about thirty grams of ___ from twelve kilograms of kelp.", "crystals"],
+      ["gap", "Glutamate could be regarded as a mere flavour ___ .", "enhancer"],
+      ["gap", "Umami may tell the body that food contains ___ .", "protein"],
+      ["para", "a story that may not be true", "B"],
+      ["para", "the name under which a product was sold", "D"],
+      ["para", "a link between taste and what food contains", "E"]
+    ]
+  },
+  {
+    "title": "Who Invented the Weekend?",
+    "last": true,
+    "paragraphs": [
+      "The week of seven days is ancient, and so is the idea that one of them should be different. Two days of rest in a row are a much more recent arrangement. They were not introduced by a single law or a single person. They were the outcome of a long negotiation between workers, employers, churches and people with something to sell.",
+      "In eighteenth-century Britain skilled workers such as shoemakers, weavers and cutlers were paid by the piece and controlled their own time. Pay day was usually Saturday. After Sunday, a day on which amusement was discouraged, many of them felt that they deserved a day of their own and simply did not appear on Monday. The custom was widespread enough to have a name, Saint Monday, as though it were a religious holiday. Theatres and pleasure gardens planned their programmes around it.",
+      "Employers with expensive machinery naturally disliked the habit. From the 1840s they found allies. Religious groups hoped that a free Saturday afternoon would leave people sober and rested for church, and reformers argued that regular leisure would improve both mind and behaviour. A bargain took shape: the working week would end at one or two o'clock on Saturday, and in return everybody would be at work on Monday. Some firms adopted it voluntarily, and a Factory Act of 1867 made the half-holiday general in many industries.",
+      "Business was quick to see the opportunity. Railways sold cheap excursion tickets, shops and music halls stayed open, and football matches were arranged for Saturday afternoon. One historian believes that it was the enthusiasm for football in the 1890s that finally established Saturday, and not Monday, as the day on which the holiday began.",
+      "The second full day was added in the twentieth century, and here the United States played a large part. Jewish workers, whose Sabbath falls on Saturday, had campaigned for a five-day week, and some employers had already granted it. In 1926 the Ford Motor Company adopted five days and forty hours in its factories. Henry Ford was not acting from kindness alone. He argued that workers needed free time in order to find uses for the goods they made, cars included. Other companies were slow to follow, and in the United States the forty-hour week became the legal norm only with the Fair Labor Standards Act of 1938.",
+      "Seen in this light, the weekend is neither natural nor permanent. Each generation has been told that a shorter week would ruin the economy, and each has discovered that output depends on more than hours. Those who now propose a four-day week are continuing an argument that is at least two centuries old."
+    ],
+    "questions": [
+      ["tfng", "The two-day weekend was created by a single law.", "FALSE"],
+      ["tfng", "Saint Monday was an official religious holiday.", "FALSE"],
+      ["tfng", "Saturday was the usual pay day for skilled workers.", "TRUE"],
+      ["tfng", "Shoemakers earned more than weavers.", "NOT GIVEN"],
+      ["mcq", "Why did religious groups support a free Saturday afternoon?", ["They wanted more workers on Monday", "They hoped people would come to church rested", "They owned music halls", "They opposed football"], 1],
+      ["mcq", "According to one historian, what established Saturday as the start of the holiday?", ["Railways", "Theatres", "Factory machines", "Football"], 3],
+      ["mcq", "What does the writer suggest about Henry Ford?", ["He had business reasons for the change", "He invented the five-day week", "He followed a law", "He copied British factories"], 0],
+      ["gap", "Railways sold cheap ___ tickets.", "excursion"],
+      ["gap", "Ford adopted five days and ___ hours in 1926.", "forty"],
+      ["gap", "The writer says that output depends on more than ___ .", "hours"],
+      ["para", "a custom named as if it were a religious holiday", "B"],
+      ["para", "a law passed in the nineteenth century", "C"],
+      ["para", "a campaign by a religious group of workers", "E"],
+      ["para", "a proposal for the present day", "F"]
+    ]
+  },
+  {
+    "title": "Measuring the Earth with a Shadow",
+    "last": true,
+    "paragraphs": [
+      "Educated people in ancient Greece knew that the Earth was round. They had noticed that ships disappear below the horizon, that travellers to the south see new stars, and that the shadow of the Earth on the Moon during an eclipse is always curved. What they did not know was how large it was. An answer was found in the third century BC by a librarian who did not need to leave his own region.",
+      "Eratosthenes was in charge of the great library of Alexandria, in Egypt. He was interested in almost everything, from poetry to prime numbers, and his colleagues are said to have called him Beta, the second letter of the Greek alphabet, because he was considered second best in every field. Among the reports that reached him was one about Syene, a town far to the south, near modern Aswan. At noon on the longest day of the year, it was said, the sun there shone straight down a deep well, and vertical objects cast no shadow.",
+      "In Alexandria this never happened. On the same day, at the same hour, a vertical rod cast a short but definite shadow. Eratosthenes understood what this implied. The sun is so distant that its rays reach the Earth practically parallel to one another. If a rod in one town casts a shadow and a rod in another does not, the reason must be that the ground between them is curved, and the angle of the shadow is the angle between the two towns as measured from the centre of the Earth.",
+      "The angle was about seven degrees and twelve minutes, which is one fiftieth of a full circle. The distance from Alexandria to Syene was put at 5,000 stadia; it had probably been estimated by professional walkers trained to keep their steps equal. The rest was simple multiplication. Fifty times 5,000 gave a circumference of 250,000 stadia.",
+      "How accurate was he? The answer depends on the length of a stadion, and there were several. With one value the result is within a few per cent of the modern figure; with another, which many scholars think more probable, it is about fifteen per cent too large. His assumptions were not perfect either. Syene does not lie exactly on the Tropic of Cancer, and it is not directly south of Alexandria. Some of the errors happened to cancel one another out.",
+      "The precision, however, is not what makes the experiment memorable. It required no journey and no instrument more complicated than a stick. A question about the size of the world was turned into a question about the length of a shadow, and that could be answered by anyone who was willing to look at the ground at noon."
+    ],
+    "questions": [
+      ["tfng", "Before Eratosthenes the Greeks believed that the Earth was flat.", "FALSE"],
+      ["tfng", "Eratosthenes travelled to Syene to look into the well.", "NOT GIVEN"],
+      ["tfng", "Eratosthenes took an interest in poetry.", "TRUE"],
+      ["tfng", "Syene lies exactly on the Tropic of Cancer.", "FALSE"],
+      ["mcq", "Why was Eratosthenes called Beta?", ["He was the second librarian", "He was considered second best in every field", "He wrote the second book of geography", "He taught the alphabet"], 1],
+      ["mcq", "What did the different shadows show?", ["That the sun moves", "That the rods had different lengths", "That the ground between the towns is curved", "That Syene is warmer"], 2],
+      ["mcq", "Why is it difficult to say how accurate the result was?", ["The length of the stadion is uncertain", "The records were burnt", "The angle was never written down", "The well has dried up"], 0],
+      ["gap", "The sun's rays reach the Earth practically ___ to one another.", "parallel"],
+      ["gap", "The angle was one ___ of a full circle.", "fiftieth"],
+      ["gap", "The most complicated instrument needed was a ___ .", "stick"],
+      ["para", "evidence that the Earth is round", "A"],
+      ["para", "a nickname", "B"],
+      ["para", "a calculation", "D"],
+      ["para", "mistakes that balanced each other", "E"]
+    ]
+  },
+  {
+    "title": "The Slow Journey of Paper",
+    "last": true,
+    "paragraphs": [
+      "Paper is so ordinary that it is easy to forget that somebody had to think of it. The principle is far from obvious. Plant fibres are soaked and beaten until they separate, mixed with a large quantity of water and lifted out on a fine screen. The water drains away, the fibres lock together, and what remains on the screen, once it is dry, is a sheet. No glue is needed. Nothing is woven. It is a method that depends on patience more than on tools.",
+      "According to Chinese tradition the inventor was Cai Lun, an official at the imperial court, who in AD 105 reported to the emperor that he had made a writing material from tree bark, hemp, old rags and fishing nets. The date is still found in many books. Archaeologists, however, have discovered older pieces. The oldest, found at Fangmatan in north-western China, bears the lines of a map and was made in the second century BC. Cai Lun is therefore more likely to have improved and promoted the process than to have invented it.",
+      "Before paper, Chinese officials wrote on strips of bamboo, which were heavy, or on silk, which was expensive. The new material was light and cheap, and it spread through the country and then to Korea and Japan. Its way to the west was slower. By the eighth century it was being made in Samarkand, in Central Asia. A well-known story explains how it got there: in 751 an Arab army defeated Chinese forces at the battle of Talas, and among the prisoners were men who knew the secret. Many historians doubt it, since there is evidence that paper was known in Samarkand before the battle.",
+      "In the Islamic world the craft was improved in several ways. Makers used rags instead of bark, treated the surface with starch so that ink would not spread, and let water power do the beating. A mill was at work in Baghdad by the end of the eighth century. Paper served administrators and merchants, and it served scholars, who could now afford to own books. Entire streets of booksellers appeared.",
+      "Europe, which was separated from this world by the sea and by suspicion, received the technique late. Nearly five hundred years passed between the first paper of Samarkand and the mills of Italy. In the second half of the thirteenth century the town of Fabriano became a centre of production, and it was probably here that the watermark was introduced, a faint design by which a maker could be recognised. Some rulers distrusted the new material and forbade its use for official documents, believing that it would not last. They continued to write on parchment, made from the skins of animals. It took the printing press, with its endless appetite for cheap sheets, to decide the matter."
+    ],
+    "questions": [
+      ["tfng", "Glue is used to hold the fibres of paper together.", "FALSE"],
+      ["tfng", "The oldest known piece of paper has a map drawn on it.", "TRUE"],
+      ["tfng", "Cai Lun was rewarded with land by the emperor.", "NOT GIVEN"],
+      ["tfng", "All historians accept the story about the battle of Talas.", "FALSE"],
+      ["mcq", "What does the writer think about Cai Lun?", ["He never existed", "He stole the idea", "He probably improved an existing process", "He lived in Samarkand"], 2],
+      ["mcq", "Which improvement was made in the Islamic world?", ["Starch was used on the surface", "Bark replaced rags", "Sheets became smaller", "Silk was added"], 0],
+      ["mcq", "Why did some European rulers forbid paper for official documents?", ["It was too expensive", "It was made abroad", "It was difficult to write on", "They thought it would not last"], 3],
+      ["gap", "Bamboo strips were heavy, and ___ was expensive.", "silk"],
+      ["gap", "A ___ allowed people to recognise the maker of a sheet.", "watermark"],
+      ["gap", "Parchment was made from the ___ of animals.", "skins"],
+      ["para", "the stages of making a sheet", "A"],
+      ["para", "an archaeological discovery", "B"],
+      ["para", "what was used in China before paper", "C"],
+      ["para", "distrust of a new material", "E"]
+    ]
+  }
+]

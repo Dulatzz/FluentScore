@@ -1,0 +1,81 @@
+[
+  {
+    "title": "Travelling to work",
+    "content": "The line graph below shows how people in one city travelled to work between 1990 and 2020.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "chart": {
+      "type": "line", "unit": "% of workers", "caption": "Main means of transport to work",
+      "x": ["1990", "1995", "2000", "2005", "2010", "2015", "2020"],
+      "series": [
+        { "name": "Car", "values": [38, 44, 51, 57, 55, 48, 42] },
+        { "name": "Bus and tram", "values": [45, 40, 34, 28, 27, 31, 34] },
+        { "name": "Bicycle", "values": [5, 4, 4, 5, 8, 12, 17] }
+      ]
+    }
+  },
+  {
+    "title": "Evenings at home",
+    "content": "The bar chart below shows how much time people in three age groups spent on four activities on an average evening in one country in 2022.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "chart": {
+      "type": "bar", "unit": "minutes per evening", "caption": "Time spent on evening activities",
+      "x": ["Television", "Internet", "Reading", "Sport"],
+      "series": [
+        { "name": "16 to 24", "values": [35, 130, 12, 40] },
+        { "name": "25 to 54", "values": [80, 75, 20, 25] },
+        { "name": "55 and over", "values": [140, 40, 45, 15] }
+      ]
+    }
+  },
+  {
+    "title": "Water use",
+    "content": "The chart below shows the share of water used by three sectors in four countries.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "chart": {
+      "type": "stack", "unit": "% of all water used", "caption": "Water use by sector",
+      "x": ["Country A", "Country B", "Country C", "Country D"],
+      "series": [
+        { "name": "Agriculture", "values": [72, 31, 85, 14] },
+        { "name": "Industry", "values": [16, 47, 5, 58] },
+        { "name": "Households", "values": [12, 22, 10, 28] }
+      ]
+    }
+  },
+  {
+    "title": "Students from abroad",
+    "content": "The table below gives information about international students at five universities in 2012 and 2022.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "chart": {
+      "type": "table", "unit": "", "caption": "International students at five universities",
+      "x": ["Number in 2012", "Number in 2022", "Share of all students in 2022", "Most popular subject in 2022"],
+      "rows": [
+        { "name": "Northfield", "values": ["1,200", "3,900", "21%", "Engineering"] },
+        { "name": "Westbrook", "values": ["4,100", "4,300", "18%", "Business"] },
+        { "name": "Lakeside", "values": ["600", "2,400", "30%", "Medicine"] },
+        { "name": "St Anne's", "values": ["2,800", "1,900", "9%", "Business"] },
+        { "name": "Eastport", "values": ["350", "360", "4%", "Law"] }
+      ]
+    }
+  },
+  {
+    "title": "Electricity from three sources",
+    "content": "The line graph below shows the amount of electricity produced from three sources in one country between 2000 and 2024.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "chart": {
+      "type": "line", "unit": "terawatt hours", "caption": "Electricity production by source",
+      "x": ["2000", "2004", "2008", "2012", "2016", "2020", "2024"],
+      "series": [
+        { "name": "Coal", "values": [62, 64, 66, 58, 44, 29, 18] },
+        { "name": "Gas", "values": [20, 24, 30, 37, 41, 40, 36] },
+        { "name": "Wind and solar", "values": [1, 2, 4, 9, 19, 34, 52] }
+      ]
+    }
+  },
+  {
+    "title": "Museum visitors",
+    "content": "The bar chart below shows the number of visitors to four museums in one city in 2010 and 2023.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "chart": {
+      "type": "bar", "unit": "thousand visitors", "caption": "Visitors to four museums",
+      "x": ["History", "Science", "Art", "Transport"],
+      "series": [
+        { "name": "2010", "values": [310, 180, 420, 95] },
+        { "name": "2023", "values": [295, 390, 450, 60] }
+      ]
+    }
+  }
+]

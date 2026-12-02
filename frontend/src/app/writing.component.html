@@ -1,60 +1,108 @@
-<app-layout title="Writing Module ({{ mode | titlecase }})" (back)="backToDashboard()">
-  <div class="surface-card selector-row">
-    <label>Choose Writing Topic</label>
-    <select [ngModel]="selectedTaskId" (ngModelChange)="selectTask($event)">
-      <option *ngFor="let item of tasks" [ngValue]="item.id">{{ item.title }}</option>
-      <option [ngValue]="customTopic">Write your own question</option>
-    </select>
+<div class="page page-wide" [class.focus]="focus()">
+  <div class="page-head">
+    <h1 class="grow">{{ t('writing') }}</h1>
+    @if (topic() !== null && !result()) {
+      @if (examMode) {
+        <div class="seg" role="group" [attr.aria-label]="t('exam_part')">
+          @for (x of tasks(); track x.id; let i = $index) {
+            <button [attr.aria-pressed]="topic() === x.id" (click)="choose(x.id)">Task {{ i + 1 }} <span class="num wc">{{ wordsOf(x.id) }}</span></button>
+          }
+        </div>
+      } @else {
+        <div class="seg" role="group" [attr.aria-label]="t('time_limit')">
+          @for (m of no() === 1 ? [20, 40] : [40, 60]; track m) { <button [attr.aria-pressed]="minutes() === m" (click)="minutes.set(m)">{{ t('n_min', { n: m }) }}</button> }
+        </div>
+      }
+      <app-timer [minutes]="minutes()" [keep]="examMode ? 'writing' : null" [running]="(examMode || words() > 0) && state() !== 'sending'" (expired)="onExpired()" />
+      <button class="btn" [attr.aria-pressed]="focus()" (click)="focus.set(!focus())"><app-icon [name]="focus() ? 'shrink' : 'expand'" [size]="18" />{{ t(focus() ? 'leave_focus' : 'focus_mode') }}</button>
+    }
   </div>
 
-  <div class="surface-card task-card custom-prompt-card" *ngIf="selectedTaskId === customTopic">
-    <h2>Your writing prompt</h2>
-    <p class="hint">Type the essay question or topic you want to practise (e.g. an IELTS Task 2 style question).</p>
-    <label class="field-label" for="custom-question">Your question</label>
-    <textarea
-      id="custom-question"
-      class="custom-question-input"
-      [(ngModel)]="customQuestion"
-      rows="5"
-      placeholder="e.g. Some people believe that unpaid community service should be a compulsory part of high school programmes. To what extent do you agree or disagree?"
-    ></textarea>
-    <p class="char-hint" *ngIf="customQuestion.trim().length > 0 && customQuestion.trim().length < minCustomQuestionLength">
-      Add a bit more detail (at least {{ minCustomQuestionLength }} characters).
-    </p>
-  </div>
+  @if (failed()) { <p class="note bad"><app-icon name="info" />{{ t('load_failed') }} <button class="textlink" (click)="load()">{{ t('retry') }}</button></p> }
 
-  <div class="surface-card task-card" *ngIf="task && selectedTaskId !== customTopic">
-    <h2>{{ task.title }}</h2>
-    <p>{{ task.content }}</p>
-  </div>
+  @if (result(); as r) {
+    <section class="sheet result appear">
+      <app-band-result [band]="r.band">
+        @if (r.parts.length > 1) { <p class="small muted">{{ t('task2_weight') }}</p> } @else { <p class="small muted">{{ t('n_words', { n: count(r.parts[0].essay) }) }}</p> }
+      </app-band-result>
+      @if (r.parts.length > 1) {
+        <div class="seg" role="group">@for (p of r.parts; track p.no; let i = $index) { <button [attr.aria-pressed]="shown() === i" (click)="shown.set(i)">Task {{ p.no }} <b class="band">{{ p.res.band_score.toFixed(1) }}</b></button> }</div>
+      }
+      @if (part(); as p) {
+        @if (hasDetails()) {
+          <div>
+            @for (c of criteria; track c.key; let first = $first) {
+              @if (p.res.detailed_feedback[c.key]) { <details [open]="first"><summary>{{ t(c.label) }}</summary><p>{{ p.res.detailed_feedback[c.key] }}</p></details> }
+            }
+          </div>
+        } @else if (p.res.formatted_feedback) { <p class="pre">{{ p.res.formatted_feedback }}</p> }
+        @else { <p class="muted">{{ t('not_written') }}</p> }
+      }
+      <div class="row">
+        @if (examMode) { <button class="btn btn-main" (click)="exam.next('writing', r.band)">{{ t('exam_next') }}</button> }
+        @else {
+          <button class="btn btn-main" (click)="improve()">{{ t('improve_essay') }}</button>
+          <button class="btn" (click)="fresh()">{{ t('start_over') }}</button>
+        }
+      </div>
+      <app-ai-flag [progressId]="r.progressId" kind="text" />
+    </section>
+    @if (part(); as p) {
+      <div class="compare">
+        @if (p.essay.trim()) { <section class="sheet"><h2>{{ t('your_essay') }}</h2><p class="essay">{{ p.essay }}</p></section> }
+        @if (p.res.sample_answer) { <section class="sheet"><h2>{{ t('sample_answer') }}</h2><p class="essay">{{ p.res.sample_answer }}</p></section> }
+      </div>
+    }
+  } @else if (topic() !== null) {
+    <div class="desk" [class.wide]="no() === 1">
+      <aside class="stack">
+        @if (!examMode) {
+          @for (g of groups(); track g.no) {
+            <div class="pick"><span class="label">Task {{ g.no }}</span>
+              <div class="cells" role="group" [attr.aria-label]="'Task ' + g.no">
+                @for (x of g.tasks; track x.id; let i = $index) {
+                  <button class="cell" [class.on]="topic() === x.id" [class.done]="attempted(x.id)" [attr.aria-pressed]="topic() === x.id" [title]="x.title" (click)="choose(x.id)">{{ i + 1 }}</button>
+                }
+                @if (g.no === 2) { <button class="cell wide" [class.on]="topic() === CUSTOM" [attr.aria-pressed]="topic() === CUSTOM" (click)="choose(CUSTOM)">{{ t('own_topic') }}</button> }
+              </div>
+            </div>
+          }
+        }
+        @if (task(); as task) {
+          <article class="card"><h2>{{ task.title }}</h2><p>{{ task.content }}</p>
+            <p class="std">{{ no() === 1 ? 'Write at least 150 words.' : 'Give reasons for your answer and include examples from your own knowledge or experience. Write at least 250 words.' }}</p>
+            @if (task.metadata?.chart; as c) { <app-task-chart [chart]="c" /> }
+          </article>
+        } @else {
+          <label class="field"><span>{{ t('your_question') }}</span>
+            <textarea class="input" rows="5" [ngModel]="draft().question" (ngModelChange)="edit({ question: $event })" [placeholder]="t('your_question_hint')"></textarea>
+            @if (draft().question.trim() && draft().question.trim().length < minQuestion) { <small class="muted">{{ t('question_short', { n: minQuestion }) }}</small> }
+          </label>
+        }
+        <label class="field"><span>{{ t('plan') }}</span>
+          <textarea class="input" [rows]="no() === 1 ? 4 : 8" [ngModel]="draft().plan" (ngModelChange)="edit({ plan: $event })" [placeholder]="t(no() === 1 ? 'plan_hint1' : 'plan_hint')"></textarea></label>
+        @if (!examMode) { <a class="textlink small" routerLink="/prep" [queryParams]="{ tab: 'rules' }">{{ t('writing_rules') }}</a> }
+      </aside>
 
-  <div class="toolbar surface-card">
-    <app-timer [minutes]="durationMinutes"></app-timer>
-    <button class="secondary-btn" (click)="onDurationChange(40)">40 min</button>
-    <button class="secondary-btn" (click)="onDurationChange(60)">60 min</button>
-  </div>
-
-  <div class="surface-card">
-    <textarea [(ngModel)]="essayText" rows="15" placeholder="Write your IELTS essay here..."></textarea>
-    <button class="primary-btn submit-btn" (click)="submitEssay()" [disabled]="!canSubmitEssay()">
-      {{ loading ? 'Submitting...' : 'Submit Essay' }}
-    </button>
-  </div>
-
-  <app-result-card
-    *ngIf="result"
-    title="Writing Results"
-    [score]="result.bandScore"
-    [subtitle]="result.formattedFeedback"
-    [details]="[
-      {label: 'Task Achievement', value: result.detailedFeedback['task_achievement'] || ''},
-      {label: 'Coherence and Cohesion', value: result.detailedFeedback['coherence'] || ''},
-      {label: 'Lexical Resource', value: result.detailedFeedback['lexical_resource'] || ''},
-      {label: 'Grammatical Range and Accuracy', value: result.detailedFeedback['grammatical_range'] || ''}
-    ]"
-  ></app-result-card>
-  <div class="surface-card" *ngIf="result?.sampleAnswer">
-    <h3>Sample Answer</h3>
-    <p>{{ result?.sampleAnswer }}</p>
-  </div>
-</app-layout>
+      <section class="paper">
+        <textarea class="essay" [ngModel]="draft().essay" (ngModelChange)="edit({ essay: $event })" [disabled]="state() === 'sending'" spellcheck="false"
+          [attr.aria-label]="t('your_essay')" [placeholder]="t(examMode ? 'essay_hint_exam' : 'essay_hint')"></textarea>
+        <div class="meter" [class.enough]="words() >= minWords()">
+          <div class="rail" aria-hidden="true"><i [style.width.%]="words() / minWords() * 80"></i><b></b></div>
+          <div class="row">
+            <span class="num"><strong>{{ words() }}</strong> / {{ minWords() }}</span>
+            <span class="small muted">{{ words() >= minWords() ? t('enough_words', { n: no() }) : t('words_left', { n: minWords() - words() }) }}</span>
+            <span class="small muted">{{ t('n_paragraphs', { n: paragraphs() }) }}</span>
+            <span class="small muted grow end" role="status">{{ state() === 'confirm' ? t('one_task_empty') : saved() ? t('draft_saved') : '' }}</span>
+            <button class="btn btn-main" [disabled]="!canSubmit()" (click)="submit()">{{ t(state() === 'sending' ? 'grading' : state() === 'confirm' ? 'send_anyway' : examMode ? 'submit_both' : 'submit_essay') }}</button>
+          </div>
+        </div>
+        @if (askAi()) { <app-ai-consent what="text" (allowed)="submit()" (declined)="declineAi()" /> }
+        @if (aiDeclined()) { <p class="note" role="status"><app-icon name="info" />{{ t('ai_declined_text') }}</p> }
+        @if (examMode && aiDeclined()) { <div class="row end"><button class="btn" (click)="exam.next('writing', null)">{{ t('exam_next_unscored') }}</button></div> }
+        @if (state() === 'failed') { <p class="note bad" role="alert"><app-icon name="info" />{{ t(problem()) }}</p> }
+        @if (examMode && state() === 'failed') { <div class="row end"><button class="btn" (click)="exam.next('writing', null)">{{ t('exam_next_unscored') }}</button></div> }
+      </section>
+    </div>
+  }
+</div>

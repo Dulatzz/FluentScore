@@ -1,178 +1,88 @@
-<div class="admin-container">
-    <header class="header">
-        <h1>{{ translations['admin_panel'] || 'Admin Panel' }}</h1>
-        <div class="header-actions">
-            <div class="language-switcher">
-                <button (click)="changeLanguage('en')" [class.active]="currentLang === 'en'">EN</button>
-                <button (click)="changeLanguage('ru')" [class.active]="currentLang === 'ru'">RU</button>
-                <button (click)="changeLanguage('kk')" [class.active]="currentLang === 'kk'">KK</button>
-            </div>
-            <button class="back-btn" (click)="goBack()"> {{ translations['back_to_dashboard'] || 'Back to Dashboard' }}</button>
-            <button class="logout-btn" (click)="logout()">{{ translations['logout'] || 'Logout' }}</button>
-        </div>
-    </header>
-    
-    <div class="admin-content">
-        <div class="sidebar">
-            <nav>
-                <a (click)="activeTab = 'users'" [class.active]="activeTab === 'users'">
-                    {{ translations['users'] || 'Users' }}
-                </a>
-                <a (click)="activeTab = 'statistics'" [class.active]="activeTab === 'statistics'">
-                    {{ translations['statistics'] || 'Statistics' }}
-                </a>
-                <a (click)="activeTab = 'content'" [class.active]="activeTab === 'content'">
-                    {{ translations['content_management'] || 'Content Management' }}
-                </a>
-                <a (click)="activeTab = 'settings'" [class.active]="activeTab === 'settings'">
-                    {{ translations['settings'] || 'Settings' }}
-                </a>
-            </nav>
-        </div>
-        
-        <div class="main-content">
-            <!-- Users Management Tab -->
-            <div class="tab-content" *ngIf="activeTab === 'users'">
-                <h2>{{ translations['user_management'] || 'User Management' }}</h2>
-                <div class="user-search">
-                    <input 
-                        type="text" 
-                        [(ngModel)]="userSearchQuery"
-                        (input)="filterUsers()"
-                        placeholder="{{ translations['search_users'] || 'Search users...' }}"
-                    >
-                </div>
-                <div class="users-table">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>{{ translations['email'] || 'Email' }}</th>
-                                <th>{{ translations['full_name'] || 'Full Name' }}</th>
-                                <th>{{ translations['subscription'] || 'Subscription' }}</th>
-                                <th>{{ translations['role'] || 'Role' }}</th>
-                                <th>{{ translations['joined'] || 'Joined' }}</th>
-                                <th>{{ translations['actions'] || 'Actions' }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr *ngFor="let user of filteredUsers">
-                                <td>{{ user.user_id }}</td>
-                                <td>{{ user.email }}</td>
-                                <td>
-                                    <input 
-                                        type="text" 
-                                        [(ngModel)]="user.full_name"
-                                        (change)="updateUser(user)"
-                                    >
-                                </td>
-                                <td>
-                                    <select [(ngModel)]="user.subscription_status" (change)="updateUser(user)">
-                                        <option value="free">Free</option>
-                                        <option value="premium">Premium</option>
-                                        <option value="trial">Trial</option>
-                                    </select>
-                                </td>
-                                <td>
-                                    <select [(ngModel)]="user.role" (change)="updateUser(user)">
-                                        <option value="user">User</option>
-                                        <option value="admin">Admin</option>
-                                    </select>
-                                </td>
-                                <td>{{ user.date_joined | date:'short' }}</td>
-                                <td>
-                                    <button class="delete-btn" (click)="deleteUser(user.user_id)">
-                                        {{ translations['delete'] || 'Delete' }}
-                                    </button>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            
-            <!-- Statistics Tab -->
-            <div class="tab-content" *ngIf="activeTab === 'statistics'">
-                <h2>{{ translations['statistics'] || 'Statistics' }}</h2>
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <h3>{{ translations['total_users'] || 'Total Users' }}</h3>
-                        <div class="stat-value">{{ stats.totalUsers }}</div>
-                    </div>
-                    <div class="stat-card">
-                        <h3>{{ translations['active_users'] || 'Active Users' }}</h3>
-                        <div class="stat-value">{{ stats.activeUsers }}</div>
-                    </div>
-                    <div class="stat-card">
-                        <h3>{{ translations['premium_users'] || 'Premium Users' }}</h3>
-                        <div class="stat-value">{{ stats.premiumUsers }}</div>
-                    </div>
-                    <div class="stat-card">
-                        <h3>{{ translations['total_exercises'] || 'Total Exercises' }}</h3>
-                        <div class="stat-value">{{ stats.totalExercises }}</div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Content Management Tab -->
-            <div class="tab-content" *ngIf="activeTab === 'content'">
-                <h2>{{ translations['translations_management'] || 'Translations Management' }}</h2>
-                <div class="translations-editor">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Key</th>
-                                <th>English</th>
-                                <th>Russian</th>
-                                <th>Kazakh</th>
-                                <th>{{ translations['actions'] || 'Actions' }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr *ngFor="let translation of translationsList">
-                                <td>{{ translation.key }}</td>
-                                <td><input [(ngModel)]="translation.en"></td>
-                                <td><input [(ngModel)]="translation.ru"></td>
-                                <td><input [(ngModel)]="translation.kk"></td>
-                                <td>
-                                    <button (click)="saveTranslation(translation)">
-                                        {{ translations['save'] || 'Save' }}
-                                    </button>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <div class="add-translation">
-                        <input [(ngModel)]="newTranslationKey" placeholder="New key">
-                        <button (click)="addTranslation()">
-                            {{ translations['add_translation'] || 'Add Translation' }}
-                        </button>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Settings Tab -->
-            <div class="tab-content" *ngIf="activeTab === 'settings'">
-                <h2>{{ translations['system_settings'] || 'System Settings' }}</h2>
-                <div class="settings-form">
-                    <div class="setting-item">
-                        <label>{{ translations['max_file_size'] || 'Maximum File Size (MB)' }}</label>
-                        <input type="number" [(ngModel)]="settings.maxFileSize">
-                    </div>
-                    <div class="setting-item">
-                        <label>{{ translations['default_language'] || 'Default Language' }}</label>
-                        <select [(ngModel)]="settings.defaultLanguage">
-                            <option value="en">English</option>
-                            <option value="ru">Russian</option>
-                            <option value="kk">Kazakh</option>
-                        </select>
-                    </div>
-
-                    <button class="save-settings-btn" (click)="saveSettings()">
-                        {{ translations['save_settings'] || 'Save Settings' }}
-                    </button>
-                </div>
-            </div>
-        </div>
+<div class="page page-wide">
+  <div class="page-head">
+    <h1 class="grow">{{ t('admin_panel') }}</h1>
+    <div class="seg" role="group">
+      @for (x of tabs; track x) { <button [attr.aria-pressed]="tab() === x" (click)="tab.set(x); query.set('')">{{ t(x) }}@if (x === 'ai_reports' && openReports()) { <b class="count num">{{ openReports() }}</b> }</button> }
     </div>
+  </div>
+
+  @if (failed()) { <p class="note bad"><app-icon name="info" />{{ t('load_failed') }} <button class="textlink" (click)="load()">{{ t('retry') }}</button></p> }
+
+  @switch (tab()) {
+    @case ('users') {
+      <section class="sheet">
+        <div class="row filters">
+          <input class="input" type="search" [ngModel]="query()" (ngModelChange)="query.set($event)" [placeholder]="t('search_users')" [attr.aria-label]="t('search_users')" />
+          <select class="input" [ngModel]="plan()" (ngModelChange)="plan.set($event)" [attr.aria-label]="t('subscription')">
+            <option value="">{{ t('any_plan') }}</option><option value="free">{{ t('free') }}</option><option value="premium">{{ t('premium') }}</option><option value="trial">{{ t('trial') }}</option></select>
+          <select class="input" [ngModel]="role()" (ngModelChange)="role.set($event)" [attr.aria-label]="t('role')">
+            <option value="">{{ t('any_role') }}</option><option value="user">{{ t('role_user') }}</option><option value="admin">{{ t('role_admin') }}</option></select>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>ID</th><th>{{ t('email') }}</th><th>{{ t('full_name') }}</th><th>{{ t('subscription') }}</th><th>{{ t('role') }}</th><th>{{ t('joined') }}</th><th></th></tr></thead>
+            <tbody>
+              @for (u of filtered(); track u.user_id) {
+                <tr>
+                  <td class="num muted">{{ u.user_id }}</td>
+                  <td>{{ u.email }}</td>
+                  <td><input class="input" [value]="u.full_name || ''" [attr.aria-label]="t('full_name')" (change)="update(u, { full_name: $any($event.target).value })" /></td>
+                  <td><select class="input" [ngModel]="u.subscription_status || 'free'" [attr.aria-label]="t('subscription')" (ngModelChange)="update(u, { subscription_status: $event })">
+                    <option value="free">{{ t('free') }}</option><option value="premium">{{ t('premium') }}</option><option value="trial">{{ t('trial') }}</option></select></td>
+                  <td><select class="input" [ngModel]="u.role" [attr.aria-label]="t('role')" [disabled]="u.email === auth.email" (ngModelChange)="update(u, { role: $event })">
+                    <option value="user">{{ t('role_user') }}</option><option value="admin">{{ t('role_admin') }}</option></select></td>
+                  <td class="nowrap">{{ i18n.date(u.date_joined) }}</td>
+                  <td class="act">
+                    @if (saved()[u.user_id] === 'ok') { <span class="ok" [title]="t('saved')"><app-icon name="check" /></span> }
+                    @if (saved()[u.user_id] === 'bad') { <span class="small bad" role="alert">{{ t('not_saved') }}</span> }
+                    @if (confirmId() === u.user_id) {
+                      <button class="btn btn-sm" (click)="confirmId.set(null)">{{ t('cancel') }}</button>
+                      <button class="btn btn-sm btn-danger" (click)="remove(u)">{{ t('delete') }}</button>
+                    } @else if (u.email !== auth.email) {
+                      <button class="btn btn-plain btn-icon btn-sm" [attr.aria-label]="t('delete') + ' ' + u.email" [title]="t('delete')" (click)="remove(u)"><app-icon name="trash" /></button>
+                    }
+                  </td>
+                </tr>
+              } @empty { <tr><td colspan="7" class="muted">{{ t('no_results') }}</td></tr> }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+    @case ('ai_reports') {
+      <section class="sheet stack">
+        <p class="note"><app-icon name="info" />{{ t('ai_reports_note') }}</p>
+        @if (reports().length) {
+          <div class="tbl-wrap"><table class="tbl">
+            <thead><tr><th>{{ t('date') }}</th><th>{{ t('email') }}</th><th>{{ t('skill') }}</th><th>{{ t('band') }}</th><th>{{ t('ai_report_reason') }}</th><th></th></tr></thead>
+            <tbody>
+              @for (r of reports(); track r.id) {
+                <tr [class.muted]="r.status === 'done'">
+                  <td>{{ i18n.date(r.created_at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }}</td>
+                  <td>{{ r.email }}</td><td>{{ r.type || '–' }}</td><td class="band">{{ r.score === null ? '–' : r.score.toFixed(1) }}</td>
+                  <td class="reason">{{ r.reason }}</td>
+                  <td>@if (r.status === 'done') { <span class="small">{{ t('ai_report_done') }}</span> } @else { <button class="btn btn-sm" (click)="resolve(r)">{{ t('ai_report_resolve') }}</button> }</td>
+                </tr>
+              }
+            </tbody>
+          </table></div>
+        } @else { <p class="muted">{{ t('ai_reports_none') }}</p> }
+      </section>
+    }
+    @case ('statistics') {
+      <section class="sheet">
+        <table class="tbl narrow"><tbody>@for (s of stats(); track s.key) { <tr><td>{{ t(s.key) }}</td><td class="band r">{{ s.n }}</td></tr> }</tbody></table>
+      </section>
+    }
+    @case ('translations') {
+      <section class="sheet stack">
+        <p class="note"><app-icon name="info" />{{ t('translations_note') }}</p>
+        <input class="input" type="search" [ngModel]="query()" (ngModelChange)="query.set($event)" [placeholder]="t('search')" [attr.aria-label]="t('search')" />
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>{{ t('key') }}</th><th>English</th><th>Русский</th><th>Қазақша</th></tr></thead>
+          <tbody>@for (r of strings(); track r.key) { <tr><td class="muted">{{ r.key }}</td><td>{{ r.v[0] }}</td><td>{{ r.v[1] }}</td><td>{{ r.v[2] }}</td></tr> }</tbody>
+        </table></div>
+      </section>
+    }
+  }
 </div>

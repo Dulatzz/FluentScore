@@ -1,1 +1,28 @@
+# Secrets
+.env
+*.env
+!.env.example
 service-account-key.json
+google-key.json
+*-key.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node and Angular
+node_modules/
+dist/
+.angular/
+
+# Editors and OS
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local scratch and large media
+backend/test.py
+*.wav
+*.mov

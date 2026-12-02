@@ -1,8 +1,14 @@
 from sqlalchemy import create_engine, Column, Integer, String, DateTime, Text, Boolean, DECIMAL, ForeignKey
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
 from sqlalchemy.sql import func
+import os
+from pathlib import Path
 
-DATABASE_URL = "postgresql+psycopg2://postgres:(password_of_db)@localhost:5432/(db_name)"
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).with_name(".env"))
+
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+psycopg2://postgres@localhost:5432/fluentscore")
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 Base = declarative_base()
@@ -123,6 +129,28 @@ class UserAttempt(Base):
 
     user = relationship("User", back_populates="attempts")
     task = relationship("IELTS_Task", back_populates="attempts")
+
+class UserSettings(Base):
+    """Choices the user made: consent to AI assessment, accepted terms, finished introduction."""
+    __tablename__ = "user_settings"
+    user_id = Column(Integer, ForeignKey("users.user_id"), primary_key=True)
+    ai_consent = Column(Boolean, default=False, nullable=False)
+    ai_consent_at = Column(DateTime)
+    terms_version = Column(String(20))
+    terms_accepted_at = Column(DateTime)
+    onboarded_at = Column(DateTime)
+
+
+class AiFeedback(Base):
+    """A user's report that an automatic assessment looks wrong; reviewed by a person."""
+    __tablename__ = "ai_feedback"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.user_id"), nullable=False)
+    progress_id = Column(Integer)
+    reason = Column(Text)
+    status = Column(String(20), default="new")
+    created_at = Column(DateTime, default=func.now())
+
 
 def init_db():
     Base.metadata.create_all(bind=engine)

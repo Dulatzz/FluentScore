@@ -1,0 +1,136 @@
+<header class="top">
+  <a class="brand" routerLink="/dashboard" [attr.aria-label]="'FluentScore, ' + t('home')">
+    <img src="mark.svg" width="28" height="28" alt="" /><span>FluentScore</span>
+  </a>
+
+  @if (examMode()) {
+    <nav class="steps" [attr.aria-label]="t('exam_sections')">
+      @for (l of links; track l.skill) {
+        <button type="button" [class.past]="exam.isDone(l.skill)" [class.now]="exam.current() === l.skill" [disabled]="exam.isDone(l.skill) && exam.current() !== l.skill"
+          [attr.aria-current]="exam.current() === l.skill ? 'step' : null" [title]="t(exam.isDone(l.skill) ? 'section_done' : 'open_section')" (click)="goSection(l.skill)">
+          @if (exam.isDone(l.skill)) { <app-icon name="check" [size]="16" /> }{{ t(l.skill) }}@if (exam.isDone(l.skill)) { <b class="band">{{ bandOf(l.skill) }}</b> }
+        </button>
+      }
+    </nav>
+    <div class="tools">
+      <button class="btn btn-plain btn-sm" (click)="quitExam()">{{ t('quit_short') }}</button>
+      <button class="btn btn-sm" (click)="finishExam()">{{ t('finish_short') }}</button>
+    </div>
+  } @else {
+    <nav class="nav" [attr.aria-label]="t('sections')">
+      <a routerLink="/dashboard" routerLinkActive="on">{{ t('home') }}</a>
+      <a routerLink="/prep" routerLinkActive="on">{{ t('study') }}</a>
+      @for (l of links; track l.skill) { <a [routerLink]="l.route" routerLinkActive="on">{{ t(l.skill) }}</a> }
+    </nav>
+    <div class="tools">
+      <button class="btn btn-plain btn-icon" (click)="openSearch()" [attr.aria-label]="t('search')" [title]="t('search') + ' (Ctrl+K)'"><app-icon name="search" /></button>
+      <div class="bell">
+        <button class="btn btn-plain btn-icon" (click)="bellOpen.set(!bellOpen())" [attr.aria-expanded]="bellOpen()"
+          [attr.aria-label]="t('notifications') + (unread() ? ', ' + unread() : '')" [title]="t('notifications')">
+          <app-icon name="bell" />@if (unread()) { <i class="dot num">{{ unread() }}</i> }
+        </button>
+        @if (bellOpen()) {
+          <div class="pop appear">
+            <h3>{{ t('notifications') }}</h3>
+            @for (n of notices(); track n.notification_id) {
+              <button class="notice" [class.new]="!n.is_read" (click)="markRead(n)">
+                <b>{{ n.title }}</b><span>{{ n.content }}</span>
+                <small>{{ i18n.date(n.created_at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }}</small>
+              </button>
+            } @empty { <p class="muted">{{ t('no_notifications') }}</p> }
+          </div>
+        }
+      </div>
+      <button class="btn btn-plain btn-icon" (click)="openChat()" [attr.aria-label]="t('messages')" [title]="t('messages')"><app-icon name="chat" /></button>
+      <button class="btn btn-plain btn-icon" (click)="theme.toggle()" [attr.aria-label]="t(theme.theme() === 'dark' ? 'theme_light' : 'theme_dark')"
+        [title]="t(theme.theme() === 'dark' ? 'theme_light' : 'theme_dark')"><app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" /></button>
+      <select class="lang" [attr.aria-label]="t('language')" [ngModel]="i18n.lang()" (ngModelChange)="setLang($event)">
+        @for (l of langs; track l) { <option [value]="l">{{ l.toUpperCase() }}</option> }
+      </select>
+      @if (auth.role === 'admin') {
+        <a class="btn btn-plain btn-icon" routerLink="/admin" routerLinkActive="on" [attr.aria-label]="t('admin_panel')" [title]="t('admin_panel')"><app-icon name="shield" /></a>
+      }
+      <a class="btn btn-plain btn-icon" routerLink="/profile" routerLinkActive="on" [attr.aria-label]="t('profile')" [title]="t('profile')"><app-icon name="user" /></a>
+    </div>
+  }
+</header>
+
+<main><router-outlet /></main>
+
+@if (examMode()) {
+  <nav class="tabs four" [attr.aria-label]="t('exam_sections')">
+    @for (l of links; track l.skill) {
+      <button type="button" [class.on]="exam.current() === l.skill" [disabled]="exam.isDone(l.skill) && exam.current() !== l.skill" (click)="goSection(l.skill)">
+        <app-icon [name]="exam.isDone(l.skill) ? 'check' : l.icon" [size]="22" /><span>{{ t(l.skill) }}</span>
+      </button>
+    }
+  </nav>
+} @else {
+  <nav class="tabs" [attr.aria-label]="t('sections')">
+    <a routerLink="/dashboard" routerLinkActive="on"><app-icon name="home" [size]="22" /><span>{{ t('home') }}</span></a>
+    <a routerLink="/prep" routerLinkActive="on"><app-icon name="notes" [size]="22" /><span>{{ t('study_short') }}</span></a>
+    @for (l of links; track l.skill) {
+      <a [routerLink]="l.route" routerLinkActive="on"><app-icon [name]="l.icon" [size]="22" /><span>{{ t(l.skill) }}</span></a>
+    }
+  </nav>
+}
+
+<dialog #searchDialog class="dlg dlg-top" [attr.aria-label]="t('search')" (click)="closeOnBackdrop($event)">
+  <div class="dlg-in">
+    <input class="input" type="search" autofocus [(ngModel)]="query" (ngModelChange)="onQuery()" [placeholder]="t('search_placeholder')" />
+    @if (found(); as f) {
+      <div class="found">
+        @if (f.users.length) {
+          <h3>{{ t('users') }}</h3>
+          @for (u of f.users; track u.user_id) {
+            <div class="hit"><span class="grow">{{ u.full_name || u.email }}</span><button class="btn btn-sm" (click)="write(u.email)">{{ t('message') }}</button></div>
+          }
+        }
+        @if (f.messages.length) {
+          <h3>{{ t('messages') }}</h3>
+          @for (m of f.messages; track m.message_id) { <div class="hit"><span class="grow">{{ m.content }}</span><small class="muted">{{ i18n.date(m.created_at) }}</small></div> }
+        }
+        @if (f.progress.length) {
+          <h3>{{ t('progress') }}</h3>
+          @for (p of f.progress; track p.progress_id) {
+            <div class="hit"><span class="grow">{{ skillName(p.exercise_type) }}</span><b class="band">{{ p.score?.toFixed(1) }}</b><small class="muted">{{ i18n.date(p.date_completed) }}</small></div>
+          }
+        }
+        @if (nothingFound) { <p class="muted">{{ t('no_results') }}</p> }
+      </div>
+    } @else { <p class="small muted">{{ t('search_hint') }}</p> }
+  </div>
+</dialog>
+
+<dialog #chatDialog class="dlg dlg-side" [attr.aria-label]="t('messages')" (click)="closeOnBackdrop($event)">
+  <div class="dlg-in">
+    <div class="row"><h2 class="grow">{{ t('messages') }}</h2>
+      <button class="btn btn-plain btn-icon" (click)="chatDialog.close()" [attr.aria-label]="t('close')"><app-icon name="x" /></button></div>
+    <form class="stack" (ngSubmit)="send()">
+      @if (admin) {
+        <label class="field"><span>{{ t('recipient') }}</span><input class="input" type="email" name="to" [(ngModel)]="to" autocomplete="off" /></label>
+      } @else { <p class="small muted">{{ t('write_team_note') }}</p> }
+      <label class="field"><span>{{ t('message') }}</span><textarea class="input" name="text" rows="3" [(ngModel)]="text"></textarea></label>
+      <div class="row">
+        <button class="btn btn-main" [disabled]="(admin && !to.trim()) || !text.trim() || sendState() === 'sending'"><app-icon name="send" [size]="18" />{{ t('send') }}</button>
+        @if (sendState() === 'sent') { <span class="small muted" role="status">{{ t('sent') }}</span> }
+        @if (sendState() === 'failed') { <span class="small err" role="alert">{{ t('send_failed') }}</span> }
+      </div>
+    </form>
+    <div class="thread">
+      @for (m of messages(); track m.message_id) {
+        <div class="msg" [class.mine]="m.sender_email === auth.email">
+          <small class="muted">{{ m.sender_email === auth.email ? '→ ' + (admin ? m.receiver_email : t('team')) : (admin ? m.sender_email : t('team')) }}, {{ i18n.date(m.created_at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }}</small>
+          <p>{{ m.content }}</p>
+        </div>
+      } @empty { <p class="muted">{{ t('no_messages') }}</p> }
+    </div>
+  </div>
+</dialog>
+
+<dialog #askDialog class="dlg dlg-top" [attr.aria-label]="ask()?.ok" (click)="closeOnBackdrop($event)">
+  <div class="dlg-in">
+    <p class="ask">{{ ask()?.text }}</p>
+    <div class="row"><button class="btn btn-main" (click)="agree()">{{ ask()?.ok }}</button><button class="btn" (click)="askDialog.close()">{{ t('stay') }}</button></div>
+  </div>
+</dialog>

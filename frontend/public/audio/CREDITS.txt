@@ -1,0 +1,4 @@
+The recordings were made with Piper text to speech (MIT licence), voice en_GB-vctk-medium.
+The voice was trained on the VCTK Corpus, version 0.92, by Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald,
+University of Edinburgh, The Centre for Speech Technology Research, licensed under CC BY 4.0.
+https://datashare.ed.ac.uk/handle/10283/3443  https://creativecommons.org/licenses/by/4.0/
