@@ -59,7 +59,7 @@
               @for (r of reports(); track r.id) {
                 <tr [class.muted]="r.status === 'done'">
                   <td>{{ i18n.date(r.created_at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }}</td>
-                  <td>{{ r.email }}</td><td>{{ r.type || '–' }}</td><td class="band">{{ r.score === null ? '–' : r.score.toFixed(1) }}</td>
+                  <td>{{ r.email }}</td><td>{{ skillName(r.type) }}</td><td class="band">{{ r.score === null ? '–' : r.score.toFixed(1) }}</td>
                   <td class="reason">{{ r.reason }}</td>
                   <td>@if (r.status === 'done') { <span class="small">{{ t('ai_report_done') }}</span> } @else { <button class="btn btn-sm" (click)="resolve(r)">{{ t('ai_report_resolve') }}</button> }</td>
                 </tr>

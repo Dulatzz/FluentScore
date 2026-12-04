@@ -6,6 +6,7 @@ import { AdminUser, AiFeedbackItem, ApiService } from './core/api';
 import { AuthService } from './core/auth';
 import { DICT } from './core/dict';
 import { I18n } from './core/i18n';
+import { skillOf } from './core/store';
 import { IconComponent } from './shared/icon.component';
 
 type Tab = 'users' | 'ai_reports' | 'statistics' | 'translations';
@@ -66,6 +67,10 @@ export class AdminComponent {
       error: (e: HttpErrorResponse) => { if (e.status === 403) this.router.navigate(['/dashboard']); else this.failed.set(true); }
     });
     this.api.adminAiFeedback().subscribe({ next: (r) => this.reports.set(r), error: () => this.failed.set(true) });
+  }
+  skillName(type: string | null): string {
+    const s = type ? skillOf(type) : null;
+    return s ? this.t(s) : type || '–';
   }
   resolve(r: AiFeedbackItem): void {
     this.api.aiFeedbackDone(r.id).subscribe({
