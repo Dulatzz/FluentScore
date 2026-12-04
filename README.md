@@ -73,7 +73,8 @@ UPDATE users SET role = 'admin' WHERE email = 'you@example.com';
 |----------|---------|---------|
 | `DATABASE_URL` | `postgresql+psycopg2://postgres@localhost:5432/fluentscore` | SQLAlchemy database URL |
 | `GEMINI_API_KEY` | empty | Without it the app works, Speaking and Writing are not scored |
-| `GEMINI_MODEL` | built-in default | Gemini model name |
+| `GEMINI_MODEL` | `gemini-3.8-flash` | Gemini model name |
+| `GEMINI_FALLBACK_MODELS` | `gemini-3.6-flash` | Comma-separated models tried when the main one is overloaded or does not answer |
 | `ALLOWED_ORIGINS` | `http://localhost:4200,http://127.0.0.1:4200` | Frontend addresses allowed by CORS |
 | `FFMPEG_PATH` | `ffmpeg` on PATH | Path to ffmpeg, needed to score Speaking |
 

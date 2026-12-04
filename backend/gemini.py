@@ -13,6 +13,7 @@ from typing import Dict, List
 import requests
 
 DEFAULT_MODEL = "gemini-3.8-flash"
+FALLBACK_MODELS = "gemini-3.6-flash"
 BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 
 # What the user sees is decided by this code; the HTTP status goes with it.
@@ -35,9 +36,15 @@ def configured() -> bool:
     return len(api_key()) >= 30
 
 
-def _post(payload: Dict, timeout: int) -> requests.Response:
+def _models() -> List[str]:
+    """The chosen model first, then fallbacks for when it is overloaded (free-tier models often are)."""
+    first = os.getenv("GEMINI_MODEL") or DEFAULT_MODEL
+    rest = [m.strip() for m in os.getenv("GEMINI_FALLBACK_MODELS", FALLBACK_MODELS).split(",") if m.strip()]
+    return [first] + [m for m in rest if m != first]
+
+
+def _post(payload: Dict, timeout: int, model: str) -> requests.Response:
     base = os.getenv("GEMINI_BASE_URL", BASE_URL)
-    model = os.getenv("GEMINI_MODEL") or DEFAULT_MODEL
     # The key goes in a header: in the address it would end up in logs and error messages.
     return requests.post(f"{base}/models/{model}:generateContent", headers={"x-goog-api-key": api_key()}, json=payload, timeout=timeout)
 
@@ -50,20 +57,27 @@ def _message(response: requests.Response) -> str:
 
 
 def _send(payload: Dict, timeout: int) -> requests.Response:
-    """One retry when the service is overloaded or the connection drops."""
-    for attempt in (1, 2):
-        try:
-            response = _post(payload, timeout)
-        except requests.exceptions.Timeout:
-            raise GeminiError("unavailable", "timeout")
-        except requests.exceptions.RequestException as e:
-            if attempt == 2:
-                raise GeminiError("unavailable", type(e).__name__)
-        else:
-            if response.status_code not in (500, 502, 503, 504) or attempt == 2:
-                return response
-        time.sleep(1.5)
-    raise GeminiError("unavailable")
+    """Per model: one retry when it is overloaded or the connection drops; a timeout moves on at once.
+    Then the next model. Returns the last overloaded answer if every model is busy."""
+    busy, error = None, GeminiError("unavailable")
+    for model in _models():
+        for attempt in (1, 2):
+            try:
+                response = _post(payload, timeout, model)
+            except requests.exceptions.Timeout:
+                error = GeminiError("unavailable", f"timeout ({model})")
+                break
+            except requests.exceptions.RequestException as e:
+                error = GeminiError("unavailable", type(e).__name__)
+            else:
+                if response.status_code not in (500, 502, 503, 504):
+                    return response
+                busy = response
+            if attempt == 1:
+                time.sleep(1.5)
+    if busy is not None:
+        return busy
+    raise error
 
 
 def generate_json(parts: List[Dict], schema: Dict, timeout: int = 90) -> Dict:
@@ -86,7 +100,8 @@ def generate_json(parts: List[Dict], schema: Dict, timeout: int = 90) -> Dict:
             raise GeminiError("bad_key", message)
         if response.status_code == 404:
             raise GeminiError("bad_model", message)
-        if response.status_code == 429:
+        if response.status_code in (402, 429):
+            # 402: the project's prepaid credits are used up; to the learner it is the same as a spent limit.
             raise GeminiError("quota", message)
         raise GeminiError("unavailable", f"{response.status_code} {message}")
 
