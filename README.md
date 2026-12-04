@@ -100,6 +100,8 @@ data terms you are able to explain to your users.
 
 Details and credits are in [NOTICE.md](NOTICE.md).
 
+How the project meets the indicators of the DPG Standard is described in [docs/dpg](docs/dpg/).
+
 IELTS is a registered trademark of the British Council, IDP: IELTS Australia and Cambridge
 University Press & Assessment. FluentScore Open is not affiliated with, endorsed by or approved by
 them. The tasks are original practice material written in the IELTS format.
