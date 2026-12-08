@@ -66,6 +66,9 @@ export class EvaluatorComponent implements OnDestroy {
   readonly prepLeft = signal(PREP);
   readonly elapsed = signal(0);
   readonly marks = signal<{ at: number; n: number }[]>([]);
+  /** Parts 1 and 3: questions are answered one after another in a single recording. */
+  readonly moreQuestions = computed(() => this.qIndex() < this.questions().length - 1);
+  readonly skipped = computed(() => this.questions().length > 0 && this.marks().length < this.questions().length);
   readonly playing = signal(false);
   readonly playedAt = signal(0);
   readonly speech = signal<{ share: number; pauses: number } | null>(null);
@@ -127,7 +130,7 @@ export class EvaluatorComponent implements OnDestroy {
     e.preventDefault();
     if (this.state() === 'ready') this.begin();
     else if (this.state() === 'prep') this.record();
-    else if (this.state() === 'rec') this.stop();
+    else if (this.state() === 'rec') { if (this.moreQuestions()) this.nextQuestion(); else this.stop(); }
     else if (this.state() === 'review') this.togglePlay();
   }
 
