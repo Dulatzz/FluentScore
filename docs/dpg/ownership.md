@@ -12,7 +12,7 @@ The repository contains documentation files such as README.md, CONTRIBUTING.md a
 
 FluentScore is developed and maintained by a team of five members. Each team member has a specific area of ownership and responsibility, ensuring effective collaboration and balanced project development.
 
-| Team member | Role | Responsibilities |
+| Team member       | Role | Responsibilities |
 |---|---|---|
 | **Anel** | Researcher | Conducts research, gathers relevant information, analyzes existing solutions, and provides research-based insights to support project development. |
 | **Ashirali-Dulat** | Developer / Data & AI Lead | Leads technical development, manages data-related processes, oversees AI integration, and ensures the technical functionality of the project. |
