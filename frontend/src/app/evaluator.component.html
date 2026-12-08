@@ -63,6 +63,8 @@
 
       @if (src()) { <audio #audio [src]="src()" (loadedmetadata)="onMeta()" (play)="onPlay()" (pause)="onPause()" (ended)="onPause()"></audio> }
 
+      @if (state() === 'rec' && moreQuestions()) { <p class="hint small" role="status">{{ t('next_hint') }}</p> }
+      @if (state() === 'review' && skipped()) { <p class="soft"><app-icon name="info" />{{ t('answered_some', { n: marks().length, total: questions().length }) }}</p> }
       @if (!scoring() && (state() === 'ready' || state() === 'review')) { <p class="soft"><app-icon name="info" />{{ t('sp_not_configured') }}</p> }
       @if (error(); as e) { <p class="alert" role="alert"><app-icon name="info" />{{ t(e) }}</p> }
 
@@ -75,8 +77,13 @@
           }
           @case ('prep') { <button class="btn btn-gold big" (click)="record()"><app-icon name="mic" />{{ t('speak_now') }}</button> }
           @case ('rec') {
-            <button class="btn btn-gold big" (click)="stop()"><app-icon name="stop" />{{ t('stop') }}</button>
-            @if (qIndex() < questions().length - 1) { <button class="btn dark" (click)="nextQuestion()">{{ t('next_question') }}<app-icon name="arrow" [size]="18" /></button> }
+            @if (moreQuestions()) {
+              <button class="btn btn-gold big" (click)="nextQuestion()">{{ t('next_question') }}<app-icon name="arrow" [size]="18" /></button>
+              <button class="btn dark" (click)="stop()"><app-icon name="stop" />{{ t('finish_take') }}</button>
+            } @else {
+              <button class="btn btn-gold big" (click)="stop()"><app-icon name="stop" />{{ t('finish_take') }}</button>
+            }
+            <span class="hint">{{ t('or_press') }} <kbd>Space</kbd></span>
           }
           @case ('sending') { <span class="hint" role="status">{{ t('analysing_hint') }}</span> }
           @default {
